@@ -4,6 +4,13 @@ The notes for older versions are in the [GitHub releases](https://github.com/rat
 
 ## Unreleased
 
+## 0.8.1
+
+- The ffmpeg provider no longer fails on a file with a ratio that has a zero denominator, for example a
+  single-frame image track with the frame rate `1/0`. knowit reports the value as invalid and describes
+  the rest of the file.
+- The Docker image now uses Python 3.15.
+
 ## 0.8.0
 
 - knowit has a logo and a new tagline: "Know your media". The README is clearer for new users, and the new
