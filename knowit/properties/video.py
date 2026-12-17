@@ -118,7 +118,7 @@ class Ratio(Property[Decimal]):
             if (width, height) == ('0', '1'):  # identity
                 return Decimal('1.0')
 
-            if height:
+            if int(height):
                 result = round_decimal(Decimal(width) / Decimal(height), min_digits=1, max_digits=3)
                 if self.unit:
                     result *= self.unit
