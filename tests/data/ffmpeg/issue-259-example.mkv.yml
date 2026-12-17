@@ -1,0 +1,33 @@
+path: xxxxxx.xx0
+duration: '2.0'
+size: 86328
+bit_rate: 345312
+container: mkv
+video:
+- id: 0
+  language: und
+  duration: '2.0'
+  width: 320
+  height: 240
+  scan_type: PROGRESSIVE
+  aspect_ratio: '1.333'
+  pixel_aspect_ratio: '1.0'
+  resolution: 240p
+  frame_rate: '24.0'
+  bit_rate: 335508
+  bit_depth: 8
+  codec: MPEG4
+  default: true
+- id: 1
+  language: und
+  duration: '0.0'
+  width: 400
+  height: 225
+  scan_type: PROGRESSIVE
+  aspect_ratio: '1.778'
+  pixel_aspect_ratio: '1.0'
+  resolution: 240p
+  bit_depth: 8
+  profile: BASELINE
+provider:
+  name: ffmpeg
