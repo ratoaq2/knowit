@@ -67,7 +67,10 @@ jobs:
 
       - name: Install system dependencies (Windows)
         if: runner.os == 'Windows'
-        run: choco install -y --no-progress mediainfo-cli ffmpeg mkvtoolnix
+        run: |
+          choco install -y --no-progress mediainfo-cli ffmpeg mkvtoolnix
+          # The MKVToolNix installer does not add its folder to PATH
+          echo 'C:\Program Files\MKVToolNix' >> "$GITHUB_PATH"
 
       - name: Install uv
         uses: astral-sh/setup-uv@v10.4.2
