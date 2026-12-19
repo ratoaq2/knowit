@@ -9,6 +9,7 @@ from decimal import Decimal
 from logging import DEBUG, NullHandler, getLogger
 from subprocess import CalledProcessError, check_output
 
+import pymediainfo
 from pymediainfo import MediaInfo
 from pymediainfo import __version__ as pymediainfo_version
 
@@ -56,6 +57,7 @@ from knowit.rules.general import GuessTitleRule
 from knowit.units import units
 from knowit.utils import (
     OS_FAMILY,
+    build_candidates,
     define_candidate,
     detect_os,
     round_decimal,
@@ -201,30 +203,34 @@ class MediaInfoCTypesExecutor(MediaInfoExecutor):
         result: typing.Mapping[str, typing.Any] = json.loads(data) if data else {}
         return result
 
-    @staticmethod
-    def _get_bundled_paths(os_family: OS_FAMILY | None = None) -> tuple[str, ...]:
-        """Return a tuple with the paths of the library bundled with the pymediainfo package."""
-        os_is_nt = (os_family or detect_os()) == 'windows'
-        # Only return the absolute paths
-        return tuple(f for f in MediaInfo._get_library_paths(os_is_nt) if os.path.isfile(f))
+    @classmethod
+    def _load_version(cls, candidate: str) -> tuple[int, ...] | None:
+        """Load the library and return its version, or None if it is not a working libmediainfo."""
+        # Only the ctypes API, not the private pymediainfo API: it changes between pymediainfo releases (#262)
+        try:
+            lib = (ctypes.WinDLL if os.name == 'nt' else ctypes.CDLL)(candidate)  # type: ignore[attr-defined]
+            lib.MediaInfo_Option.argtypes = [c_void_p, c_wchar_p, c_wchar_p]
+            lib.MediaInfo_Option.restype = c_wchar_p
+            return cls._get_version(lib.MediaInfo_Option(None, 'Info_Version', '') or '')
+        except (OSError, AttributeError) as e:
+            logger.debug('MediaInfo library %s cannot be loaded: %s', candidate, e)
+            return None
 
     @classmethod
     def create(
         cls, os_family: OS_FAMILY | None = None, suggested_path: str | None = None
     ) -> 'MediaInfoCTypesExecutor | None':
         """Create the executor instance."""
+        os_family = os_family or detect_os()
         candidates = (
             *define_candidate(cls.locations, cls.names, os_family, suggested_path),
-            *cls._get_bundled_paths(os_family),
+            # The pymediainfo wheels bundle the library in the package folder
+            *build_candidates((os.path.dirname(pymediainfo.__file__),), cls.names[os_family]),
         )
         for candidate in candidates:
-            if MediaInfo.can_parse(candidate):
-                lib, handle, lib_version_str, lib_version = MediaInfo._get_library(candidate)
-                lib.MediaInfo_Option.argtypes = [c_void_p, c_wchar_p, c_wchar_p]
-                lib.MediaInfo_Option.restype = c_wchar_p
-                version = MediaInfoExecutor._get_version(lib.MediaInfo_Option(None, 'Info_Version', ''))
-
-                logger.debug('MediaInfo library detected: %s (v%s)', candidate, '.'.join(map(str, version or ())))
+            version = cls._load_version(candidate)
+            if version:
+                logger.debug('MediaInfo library detected: %s (v%s)', candidate, '.'.join(map(str, version)))
                 return MediaInfoCTypesExecutor(candidate, version)
         return None
 
