@@ -3,6 +3,7 @@ import os
 import pickle
 import typing
 
+import pymediainfo
 import pytest
 from pymediainfo import MediaInfo
 
@@ -16,6 +17,7 @@ from knowit.providers.mediainfo import (
     MediaInfoExecutor,
     MediaInfoProvider,
 )
+from knowit.utils import detect_os
 from tests import JsonMedia, Media, mediafiles
 
 from . import assert_expected, id_func
@@ -112,3 +114,35 @@ def test_mediainfo_open_error_locale_hint(
 
     # Then
     assert ('Set LANG=C.UTF-8' in str(error)) is hint
+
+
+def test_mediainfo_ctypes_without_private_pymediainfo_api(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Given: pymediainfo 8.0 changed the signature of its private methods (issue #262).
+    # knowit must use only the public API, so that a new pymediainfo release cannot break it.
+    expected = MediaInfo.can_parse()
+    monkeypatch.delattr(MediaInfo, '_get_library_paths')
+    monkeypatch.delattr(MediaInfo, '_get_library')
+
+    # When
+    executor = MediaInfoCTypesExecutor.create()
+
+    # Then
+    assert (executor is not None) is expected
+    assert executor is None or executor.version
+
+
+def test_mediainfo_ctypes_bundled_library(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Given: no system library. Only the library in the pymediainfo wheel.
+    bundled_dir = os.path.dirname(pymediainfo.__file__)
+    os_family = detect_os()
+    if not any(os.path.isfile(os.path.join(bundled_dir, name)) for name in MediaInfoCTypesExecutor.names[os_family]):
+        pytest.skip('this pymediainfo installation has no bundled library')
+    monkeypatch.setattr(MediaInfoCTypesExecutor, 'locations', {os_family: ()})
+
+    # When
+    executor = MediaInfoCTypesExecutor.create(os_family)
+
+    # Then
+    assert executor is not None
+    assert executor.location is not None
+    assert os.path.dirname(executor.location) == bundled_dir

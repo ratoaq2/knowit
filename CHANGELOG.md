@@ -4,6 +4,10 @@ The notes for older versions are in the [GitHub releases](https://github.com/rat
 
 ## Unreleased
 
+- The mediainfo provider works again with pymediainfo 8.0. It failed to load with the error
+  `_get_library_paths() takes 0 positional arguments but 1 was given`. knowit now uses only the public
+  pymediainfo API, so a new pymediainfo release is less likely to break it.
+
 ## 0.8.1
 
 - The ffmpeg provider no longer fails on a file with a ratio that has a zero denominator, for example a

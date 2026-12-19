@@ -29,7 +29,7 @@ Do not add real attributes for IDE completion.
 
 ## mypy runs for Linux
 
-`platform = "linux"` in `pyproject.toml`. CI (`ubuntu-latest`) and the Docker image run on Linux. With this
+`platform = "linux"` in `pyproject.toml`. The CI `test` job runs mypy on `ubuntu-latest`, and the Docker image runs on Linux. With this
 setting, a contributor on Windows or macOS gets the same mypy errors as CI. This matters for stubs that
 change with the platform. Example: `ctypes.WinDLL` in `knowit/providers/mediainfo.py` has a
 `# type: ignore[attr-defined]`. The ignore is only necessary on the Linux platform.

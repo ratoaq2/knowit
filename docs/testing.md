@@ -21,6 +21,28 @@ bash scripts/test.sh
 The `*_real_media` tests download the Matroska test suite. They need the real tools. CI installs them with
 `apt-get install mediainfo ffmpeg mkvtoolnix`.
 
+## Dependency versions and platforms
+
+The `test` job in `.github/workflows/test.yml` uses the versions in `uv.lock`, on Linux only. The `compat`
+job runs the tests on Linux, macOS, and Windows, with two sets of versions:
+
+- `lowest`: the lowest pymediainfo that `pyproject.toml` allows.
+- `highest`: the newest release of each runtime dependency.
+
+The workflow also runs each week. Thus a new release of a dependency that breaks knowit makes CI fail before
+users report it. pymediainfo bundles libmediainfo in its wheels. When knowit finds no other libmediainfo, it loads
+this bundled library. Use only the public pymediainfo API. Its private methods change between releases (issue #262).
+
+To run the same check on your computer, use a separate environment. `uv pip install` changes the active
+environment.
+
+```bash
+export UV_PROJECT_ENVIRONMENT=/tmp/knowit-highest
+uv sync --locked
+uv pip install --python "$UV_PROJECT_ENVIRONMENT" --upgrade -r pyproject.toml
+uv run --no-sync pytest -q --tb=short tests
+```
+
 ## YAML cases
 
 The rule and property unit tests (`tests/test_resolution.py`, `tests/test_audiochannels.py`,
