@@ -112,3 +112,18 @@ def test_mediainfo_open_error_locale_hint(
 
     # Then
     assert ('Set LANG=C.UTF-8' in str(error)) is hint
+
+
+def test_mediainfo_ctypes_without_private_pymediainfo_api(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Given: pymediainfo 8.0 changed the signature of its private methods (issue #262).
+    # knowit must use only the public API, so that a new pymediainfo release cannot break it.
+    expected = MediaInfo.can_parse()
+    monkeypatch.delattr(MediaInfo, '_get_library_paths')
+    monkeypatch.delattr(MediaInfo, '_get_library')
+
+    # When
+    executor = MediaInfoCTypesExecutor.create()
+
+    # Then
+    assert (executor is not None) is expected
+    assert executor is None or executor.version
