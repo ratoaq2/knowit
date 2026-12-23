@@ -283,7 +283,7 @@ def test_output_to_a_pipe_escapes_an_invalid_file_name() -> None:
 def test_closed_pipe_stops_the_run() -> None:
     # Given
     process = subprocess.Popen(
-        [sys.executable, '-m', 'knowit', '-p', 'enzyme', '--jsonl', 'tests/data/videos'],
+        [sys.executable, '-m', 'knowit', '-p', 'enzyme', '--jsonl', VIDEO, 'tests/data/videos/test2.mkv'],
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         encoding='utf-8',
