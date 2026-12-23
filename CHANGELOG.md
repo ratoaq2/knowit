@@ -19,6 +19,8 @@ The notes for older versions are in the [GitHub releases](https://github.com/rat
   Python 3.14 or older, and a name such as `Amélie.mkv` was wrong in `jq`.
 - knowit now stops when the reader closes the pipe, for example `knowit --jsonl /medias | head -1`. Before, it
   continued to read all the files. It writes a message to stderr and exits with code 1.
+- New types `MediaMetadata`, `VideoTrack`, `AudioTrack`, and `SubtitleTrack` for the result of `know()`. Use them
+  with `typing.cast`. The signature of `know()` does not change.
 
 ## 0.8.2
 

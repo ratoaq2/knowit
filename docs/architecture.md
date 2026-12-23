@@ -16,6 +16,7 @@ metadata. The package is flat: `knowit/`.
 | `knowit/environment.py` | Collects the environment information for bug reports. |
 | `knowit/pathcheck.py` | `--check-name`: probes a generated sample under the name of the reporter's file. |
 | `knowit/provider.py` | `Provider` and `Executor` base classes for all backends, and the provider errors. |
+| `knowit/result.py` | `TypedDict` types for the result of `know()`. |
 | `knowit/serializer.py` | YAML and JSON dump helpers, custom YAML loader and dumper. |
 | `knowit/units.py` | pint `UnitRegistry` wrapper. Uses `NullRegistry` when pint is not installed. |
 | `knowit/utils.py` | Path helpers and OS detection. |
@@ -60,7 +61,9 @@ metadata. The package is flat: `knowit/`.
 ## Public API
 
 Other applications, for example Bazarr, Medusa, and subliminal, use knowit as a library. The public names
-are `know()`, `dependencies()`, `initialize()`, and `KnowitException`, all exported from `knowit/api.py`.
+are `know()`, `dependencies()`, `initialize()`, and `KnowitException`, all exported from `knowit/api.py`, and
+the result types `MediaMetadata`, `VideoTrack`, `AudioTrack`, and `SubtitleTrack` from `knowit/result.py`.
 `know()` returns a mapping of metadata, or `{}` when no provider can read the file. Do not remove or
-rename these names, and do not change their signatures, without a major version.
+rename these names, and do not change their signatures, without a major version. For the result types, do not
+remove a key or change its value type without a major version.
 [Usage](usage.md#python-api) gives the user view: the options and examples.

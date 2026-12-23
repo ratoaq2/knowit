@@ -225,6 +225,21 @@ print(info['video'][0]['codec'])  # H264
 Python objects, for example a `datetime.timedelta` for `duration`, and a `pint` quantity for `size` when
 `pint` is installed.
 
+To get type help for the result, cast it to `MediaMetadata`:
+
+```python
+import typing
+
+from knowit import MediaMetadata, know
+
+info = typing.cast(MediaMetadata, know('/medias/movie.mkv'))
+for track in info.get('video', []):
+    print(track.get('codec'))
+```
+
+`knowit/result.py` gives all the keys and their types: `MediaMetadata`, `VideoTrack`, `AudioTrack`, and
+`SubtitleTrack`. Every key is optional, because each provider gives a different set of keys.
+
 The options `dict` has the same keys as the command options:
 
 | Key | Command option |

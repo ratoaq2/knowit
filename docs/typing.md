@@ -14,6 +14,20 @@ back to `T`.
 One exception exists: `Configurable.handle` declares `value: T` and then uses
 `typing.cast(str, value)`, because its lookups always use a string key.
 
+## `know()` does not return `MediaMetadata`
+
+`know()` returns `typing.MutableMapping[str, typing.Any]`. `knowit/result.py` has the `TypedDict` types of the
+result, and a user applies them with `typing.cast`. A `TypedDict` return type would give new mypy errors in
+the applications that read or add a key that is not declared. This is not backward compatible.
+
+Two kinds of values are `typing.Any` in these types:
+
+- `Quantity`: a `pint` quantity or a plain number. It depends on the `pint` extra and on `no_units`.
+- `MultiValue`: one value or a list.
+
+`tests/test_result.py` compares the keys with the providers, and the value types with real results. When you
+add a property to a provider, add its key to `knowit/result.py`.
+
 ## `_extract_key` returns `Literal[False]`
 
 `Configurable._extract_key` returns `str | typing.Literal[False]`, not `str | bool`. `False` is a sentinel
