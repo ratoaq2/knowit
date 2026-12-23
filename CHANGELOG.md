@@ -4,6 +4,11 @@ The notes for older versions are in the [GitHub releases](https://github.com/rat
 
 ## Unreleased
 
+- **Breaking**: the `knowit` command now writes only data to stdout. Messages, progress, and errors go to
+  stderr. Thus `knowit movie.mkv | jq .video` and `knowit -y movie.mkv > movie.yml` work. The lines
+  `For: <path>` and `Knowit <version> found:` are gone. A script that reads the `For:` line must use the
+  `path` value of the data. The Python API does not change.
+
 ## 0.8.2
 
 - The mediainfo provider works again with pymediainfo 8.0. It failed to load with the error

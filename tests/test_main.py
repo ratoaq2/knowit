@@ -1,0 +1,162 @@
+import json
+import os
+import pathlib
+import subprocess
+import sys
+import typing
+
+import pytest
+import yaml
+
+from knowit import api
+from knowit.__main__ import main
+
+VIDEO = 'tests/data/videos/test1.mkv'
+
+
+def run_cli(*args: str, **env: str) -> subprocess.CompletedProcess[str]:
+    """Run the CLI in a new process, because logging keeps the stream that exists at import time."""
+    return subprocess.run(
+        [sys.executable, '-m', 'knowit', '-p', 'enzyme', *args],
+        capture_output=True,
+        encoding='utf-8',
+        env={**os.environ, **env},
+        check=False,
+    )
+
+
+@pytest.fixture
+def broken_video(tmp_path: pathlib.Path) -> str:
+    path = tmp_path / 'broken.mkv'
+    path.write_bytes(b'not a matroska file')
+    return str(path)
+
+
+@pytest.fixture
+def unknown_values(monkeypatch: pytest.MonkeyPatch) -> dict[str, typing.Any]:
+    """Make every file report the same unknown values."""
+    unknown = {'video codec': {'X_NEW': 'movie.mkv'}}
+
+    def know(video_path: str, context: dict[str, typing.Any]) -> dict[str, typing.Any]:
+        context['report'].update(unknown)
+        return {'path': video_path}
+
+    monkeypatch.setattr(api, 'know', know)
+    return unknown
+
+
+def test_json_output_has_only_data() -> None:
+    # When
+    result = run_cli(VIDEO)
+
+    # Then
+    assert result.returncode == 0
+    assert json.loads(result.stdout)['path'] == VIDEO
+    assert result.stderr == ''
+
+
+def test_yaml_output_has_only_data() -> None:
+    # When
+    result = run_cli('-y', VIDEO)
+
+    # Then
+    assert list(yaml.safe_load(result.stdout)) == [VIDEO]
+    assert result.stderr == ''
+
+
+def test_provider_error_goes_to_stderr(broken_video: str) -> None:
+    # When
+    result = run_cli(broken_video, VIDEO)
+
+    # Then
+    assert json.loads(result.stdout)['path'] == VIDEO
+    assert 'Please report this problem at' in result.stderr
+    assert broken_video in result.stderr
+
+
+def test_debug_messages_go_to_stderr() -> None:
+    # When
+    result = run_cli('--debug', VIDEO)
+
+    # Then
+    assert json.loads(result.stdout)['path'] == VIDEO
+    assert result.stderr
+
+
+def test_bug_report_goes_to_stdout() -> None:
+    # When
+    result = run_cli('--bug-report', '--bug-report-output', '-', VIDEO)
+
+    # Then
+    assert isinstance(yaml.safe_load(result.stdout), dict)
+
+
+def test_bug_report_goes_to_stdout_when_the_file_cannot_be_written(tmp_path: pathlib.Path) -> None:
+    # When
+    result = run_cli('--bug-report', '--bug-report-output', str(tmp_path), VIDEO)
+
+    # Then
+    assert isinstance(yaml.safe_load(result.stdout), dict)
+    assert 'Could not write the bug report' in result.stderr
+
+
+def test_bug_report_to_a_file_writes_nothing_to_stdout(tmp_path: pathlib.Path) -> None:
+    # When
+    result = run_cli('--bug-report', '--bug-report-output', str(tmp_path / 'report.yml'), VIDEO)
+
+    # Then
+    assert result.returncode == 0
+    assert result.stdout == ''
+    assert 'Bug report written to' in result.stderr
+
+
+def test_collect_writes_nothing_to_stdout(tmp_path: pathlib.Path) -> None:
+    # When
+    result = run_cli('--collect', '-o', str(tmp_path / 'library.jsonl'), VIDEO)
+
+    # Then
+    assert result.returncode == 0
+    assert result.stdout == ''
+    assert 'Files: 1, captured: 1' in result.stderr
+
+
+@pytest.mark.parametrize(
+    ('args', 'expected'),
+    [
+        ([], 'usage:'),
+        (['--version'], 'providers:'),
+        (['--check-name', 'movie.mkv'], 'enzyme: ok'),
+    ],
+)
+def test_information_goes_to_stdout(args: list[str], expected: str) -> None:
+    # When
+    result = run_cli(*args)
+
+    # Then
+    assert result.returncode == 0
+    assert expected in result.stdout
+
+
+def test_report_writes_only_the_final_mapping_to_stdout(
+    unknown_values: dict[str, typing.Any], capsys: pytest.CaptureFixture[str], tmp_path: pathlib.Path
+) -> None:
+    # Given
+    # The main loop also shows the unknown values after each 20 files.
+    for index in range(20):
+        (tmp_path / f'{index}.mkv').touch()
+
+    # When
+    main(['--report', str(tmp_path)])
+
+    # Then
+    assert json.loads(capsys.readouterr().out) == unknown_values
+
+
+def test_report_without_unknown_values_writes_nothing_to_stdout() -> None:
+    # When
+    result = run_cli('--report', 'tests/data/videos/test2.mkv')
+
+    # Then
+    assert result.stdout == ''
+    assert 'Parsing: tests/data/videos/test2.mkv' in result.stderr
+    assert 'knows everything' in result.stderr

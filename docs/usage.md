@@ -68,6 +68,26 @@ Information:
 The bug report options and `--collect` are in
 [Troubleshooting](troubleshooting.md).
 
+## Output
+
+knowit writes the data to stdout. Messages, progress, and errors go to stderr. So you can send the data to
+another program, for example [jq](https://jqlang.org/), or to a file:
+
+```bash
+knowit movie.mkv | jq .video
+knowit -y movie.mkv > movie.yml
+```
+
+For a folder, knowit writes one JSON document for each file. This command counts the files, and hides the
+messages:
+
+```bash
+knowit /medias 2>/dev/null | jq -s length
+```
+
+`--report` writes only the final list of unknown values to stdout. `--collect` writes nothing to stdout,
+because its data goes to a file.
+
 ## Providers
 
 A provider is the program that knowit uses to read the file. knowit uses the first installed provider that
@@ -201,4 +221,10 @@ All the options work in the same way, for example:
 
 ```bash
 docker run -it --rm -v /medias:/medias ratoaq2/knowit -y -P human /medias/movie.mkv
+```
+
+To send the data to another program or to a file, remove `-it`. With `-t`, Docker puts stderr into stdout:
+
+```bash
+docker run --rm -v /medias:/medias ratoaq2/knowit /medias/movie.mkv | jq .video
 ```

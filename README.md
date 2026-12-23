@@ -49,7 +49,6 @@ Each provider gives a different set of properties. The full list for each provid
 
    ```text
    $ knowit -y -P human movie.mkv
-   ...
    movie.mkv:
      title: Big Buck Bunny - test 8
      path: movie.mkv

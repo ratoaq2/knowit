@@ -31,12 +31,17 @@ from knowit.utils import recurse_paths
 if isinstance(sys.stdout, io.TextIOWrapper):
     sys.stdout.reconfigure(errors='backslashreplace')
 
-logging.basicConfig(stream=sys.stdout, format='%(message)s')
+logging.basicConfig(stream=sys.stderr, format='%(message)s')
 logging.getLogger('CONSOLE').setLevel(logging.INFO)
 logging.getLogger('knowit').setLevel(logging.ERROR)
 
 console = logging.getLogger('CONSOLE')
 logger = logging.getLogger('knowit')
+
+
+def emit(text: str) -> None:
+    """Write data to stdout. Messages go to stderr through the loggers."""
+    print(text, flush=True)
 
 
 def build_argument_parser() -> ArgumentParser:
@@ -162,16 +167,13 @@ def knowit(
     options: argparse.Namespace,
     context: typing.MutableMapping[str, typing.Any],
 ) -> typing.Mapping[str, typing.Any]:
-    """Extract video metadata."""
+    """Read one file and write its metadata."""
     context['path'] = video_path
-    if not options.report:
-        console.info('For: %s', video_path)
-    else:
+    if options.report:
         console.info('Parsing: %s', video_path)
     info = api.know(video_path, context)
     if not options.report:
-        console.info('Knowit %s found: ', __version__)
-        console.info(dumps(info, options, context))
+        emit(dumps(info, options, context))
     return info
 
 
@@ -244,7 +246,7 @@ def write_bug_report(paths: list[str], options: argparse.Namespace) -> None:
 
     destination = options.bug_report_output or bugreport.default_output_path()
     if destination == '-':
-        console.info(content)
+        emit(content)
         return
 
     try:
@@ -252,7 +254,7 @@ def write_bug_report(paths: list[str], options: argparse.Namespace) -> None:
             stream.write(content)
     except OSError:
         logger.exception('Could not write the bug report, printing it instead')
-        console.info(content)
+        emit(content)
         return
 
     console.info('Bug report written to %s', destination)
@@ -297,25 +299,25 @@ def run_check_name(paths: list[str], options: argparse.Namespace) -> None:
     context.pop('report', None)
     result = pathcheck.check_name(options.check_name, context, paths[0] if paths else None)
 
-    console.info('Checking the name: %s', result['name'])
-    console.info('Using %s', result['sample'])
-    console.info('')
+    emit(f'Checking the name: {result["name"]}')
+    emit(f'Using {result["sample"]}')
+    emit('')
 
     path_info = (result['candidate'] or {}).get('path')
     if path_info:
-        console.info('\n'.join(format_section('path', path_info)))
-        console.info('')
+        emit('\n'.join(format_section('path', path_info)))
+        emit('')
 
-    console.info('\n'.join(format_section('result', result['verdict'])))
-    console.info('')
-    console.info('Add --bug-report-output to keep the full detail:')
-    console.info('  knowit --check-name %r --bug-report-output report.yml', options.check_name)
+    emit('\n'.join(format_section('result', result['verdict'])))
+    emit('')
+    emit('Add --bug-report-output to keep the full detail:')
+    emit(f'  knowit --check-name {options.check_name!r} --bug-report-output report.yml')
 
     if options.bug_report_output:
         content = bugreport.dump_report(result)
         with open(options.bug_report_output, 'w', encoding='utf-8') as stream:
             stream.write(content)
-        console.info('Full result written to %s', options.bug_report_output)
+        emit(f'Full result written to {options.bug_report_output}')
 
 
 def main(args: list[str] | None = None) -> None:
@@ -346,7 +348,7 @@ def main(args: list[str] | None = None) -> None:
 
     if not paths:
         if options.version:
-            console.info(api.debug_info())
+            emit(api.debug_info())
         else:
             argument_parser.print_help()
         return
@@ -376,7 +378,7 @@ def main(args: list[str] | None = None) -> None:
     if options.report:
         if report:
             console.info('Knowit %s found unknown values:', __version__)
-            console.info(dumps(report, options, vars(options)))
+            emit(dumps(report, options, vars(options)))
             console.info('Please report them at %s', __url__)
         else:
             console.info('Knowit %s knows everything. :-)', __version__)
