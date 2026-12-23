@@ -8,6 +8,8 @@ The notes for older versions are in the [GitHub releases](https://github.com/rat
   stderr. Thus `knowit movie.mkv | jq .video` and `knowit -y movie.mkv > movie.yml` work. The lines
   `For: <path>` and `Knowit <version> found:` are gone. A script that reads the `For:` line must use the
   `path` value of the data. The Python API does not change.
+- The output to a pipe or a file is now always UTF-8. Before, it used the system encoding on Windows with
+  Python 3.14 or older, and a name such as `Amélie.mkv` was wrong in `jq`.
 
 ## 0.8.2
 

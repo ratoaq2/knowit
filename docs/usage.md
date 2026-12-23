@@ -88,6 +88,8 @@ knowit /medias 2>/dev/null | jq -s length
 `--report` writes only the final list of unknown values to stdout. `--collect` writes nothing to stdout,
 because its data goes to a file.
 
+The output to a pipe or a file is always UTF-8.
+
 ## Providers
 
 A provider is the program that knowit uses to read the file. knowit uses the first installed provider that

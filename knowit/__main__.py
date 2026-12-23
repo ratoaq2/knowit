@@ -25,11 +25,13 @@ from knowit.serializer import (
 )
 from knowit.utils import recurse_paths
 
-# A media path may hold characters the console cannot encode, which is a common cause
-# of reports in itself. Escaping them keeps the output readable instead of failing with
-# a UnicodeEncodeError on top of the problem being reported.
+# A program that reads a pipe or a file expects UTF-8. Before Python 3.15, Windows uses the system encoding
+# there, for example cp1252. A terminal keeps its encoding (None).
+# A media path may hold characters that the encoding does not have. Escape them, do not fail. stderr already
+# does this.
 if isinstance(sys.stdout, io.TextIOWrapper):
-    sys.stdout.reconfigure(errors='backslashreplace')
+    encoding = None if sys.stdout.isatty() else 'utf-8'
+    sys.stdout.reconfigure(encoding=encoding, errors='backslashreplace')
 
 logging.basicConfig(stream=sys.stderr, format='%(message)s')
 logging.getLogger('CONSOLE').setLevel(logging.INFO)
