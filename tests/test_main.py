@@ -278,3 +278,24 @@ def test_output_to_a_pipe_escapes_an_invalid_file_name() -> None:
 
     # Then
     assert result.stdout == 'bad\\udce9.mkv\n'
+
+
+def test_closed_pipe_stops_the_run() -> None:
+    # Given
+    process = subprocess.Popen(
+        [sys.executable, '-m', 'knowit', '-p', 'enzyme', '--jsonl', 'tests/data/videos'],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        encoding='utf-8',
+    )
+    assert process.stdout and process.stderr
+
+    # When
+    process.stdout.close()
+    with process.stderr:
+        messages = process.stderr.read().splitlines()
+
+    # Then
+    assert process.wait() == 1
+    assert len(messages) == 1
+    assert messages[0].startswith('Could not write to stdout')
