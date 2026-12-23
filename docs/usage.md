@@ -90,6 +90,22 @@ because its data goes to a file.
 
 The output to a pipe or a file is always UTF-8.
 
+### Exit codes
+
+| Code | When |
+| --- | --- |
+| 0 | knowit read all the files. A folder with no videos also gives 0. |
+| 1 | A path does not exist, or knowit could not read a file. |
+| 2 | Usage error, for example an unknown option. |
+
+After an error, knowit continues with the other files.
+
+MediaInfo and mkvmerge do not fail on a damaged file. knowit then gives only the general properties, for
+example the path and the size, and code 0.
+
+`--collect`, `--bug-report`, and `--check-name` give 0 also when a path does not exist or a provider cannot
+read a file. With `--report`, unknown values do not change the exit code.
+
 ## Providers
 
 A provider is the program that knowit uses to read the file. knowit uses the first installed provider that

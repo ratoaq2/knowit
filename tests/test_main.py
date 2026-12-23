@@ -70,6 +70,7 @@ def test_provider_error_goes_to_stderr(broken_video: str) -> None:
     result = run_cli(broken_video, VIDEO)
 
     # Then
+    assert result.returncode == 1
     assert json.loads(result.stdout)['path'] == VIDEO
     assert 'Please report this problem at' in result.stderr
     assert broken_video in result.stderr
@@ -126,6 +127,7 @@ def test_collect_writes_nothing_to_stdout(tmp_path: pathlib.Path) -> None:
     [
         ([], 'usage:'),
         (['--version'], 'providers:'),
+        (['--version', 'nothing.mkv'], 'providers:'),
         (['--check-name', 'movie.mkv'], 'enzyme: ok'),
     ],
 )
@@ -147,9 +149,10 @@ def test_report_writes_only_the_final_mapping_to_stdout(
         (tmp_path / f'{index}.mkv').touch()
 
     # When
-    main(['--report', str(tmp_path)])
+    code = main(['--report', str(tmp_path)])
 
     # Then
+    assert code == 0
     assert json.loads(capsys.readouterr().out) == unknown_values
 
 
@@ -161,6 +164,58 @@ def test_report_without_unknown_values_writes_nothing_to_stdout() -> None:
     assert result.stdout == ''
     assert 'Parsing: tests/data/videos/test2.mkv' in result.stderr
     assert 'knows everything' in result.stderr
+
+
+def test_exit_code_is_0_for_a_folder_without_videos(tmp_path: pathlib.Path) -> None:
+    # When
+    result = run_cli(str(tmp_path))
+
+    # Then
+    assert result.returncode == 0
+    assert result.stdout == ''
+
+
+def test_missing_path_gives_exit_code_1() -> None:
+    # When
+    result = run_cli('nothing.mkv')
+
+    # Then
+    assert result.returncode == 1
+    assert result.stdout == ''
+    assert result.stderr == 'No such file or folder: nothing.mkv\n'
+
+
+def test_missing_path_does_not_stop_the_other_files() -> None:
+    # When
+    result = run_cli('nothing.mkv', VIDEO)
+
+    # Then
+    assert result.returncode == 1
+    assert json.loads(result.stdout)['path'] == VIDEO
+    assert 'nothing.mkv' in result.stderr
+
+
+def test_no_provider_gives_exit_code_1(tmp_path: pathlib.Path) -> None:
+    # Given
+    text_file = tmp_path / 'movie.txt'
+    text_file.touch()
+
+    # When
+    result = run_cli(str(text_file))
+
+    # Then
+    assert result.returncode == 1
+    assert result.stdout == ''
+    assert result.stderr == f'No provider can read {text_file}\n'
+
+
+def test_report_of_a_broken_file_gives_exit_code_1(broken_video: str) -> None:
+    # When
+    result = run_cli('--report', broken_video)
+
+    # Then
+    assert result.returncode == 1
+    assert 'knows everything' not in result.stderr
 
 
 def test_output_to_a_pipe_is_utf8(tmp_path: pathlib.Path) -> None:

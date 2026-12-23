@@ -18,7 +18,6 @@ from knowit import (
     pathcheck,
 )
 from knowit.environment import format_section
-from knowit.provider import ProviderError
 from knowit.serializer import (
     get_json_encoder,
     get_yaml_dumper,
@@ -169,12 +168,12 @@ def knowit(
     options: argparse.Namespace,
     context: typing.MutableMapping[str, typing.Any],
 ) -> typing.Mapping[str, typing.Any]:
-    """Read one file and write its metadata."""
+    """Read one file and write its metadata. The result is empty when no provider can read the file."""
     context['path'] = video_path
     if options.report:
         console.info('Parsing: %s', video_path)
     info = api.know(video_path, context)
-    if not options.report:
+    if info and not options.report:
         emit(dumps(info, options, context))
     return info
 
@@ -228,6 +227,7 @@ CLI_ONLY_OPTIONS = frozenset(
         'collect_output',
         'deep',
         'no_redact',
+        'report',
         'version',
         'yaml',
     }
@@ -242,7 +242,6 @@ def build_context(options: argparse.Namespace) -> dict[str, typing.Any]:
 def write_bug_report(paths: list[str], options: argparse.Namespace) -> None:
     """Build a bug report and write it where the user asked for it."""
     context = build_context(options)
-    context.pop('report', None)
     report = bugreport.build_report(paths, context, anonymize=not options.no_redact)
     content = bugreport.dump_report(report)
 
@@ -298,7 +297,6 @@ def run_collect(paths: list[str], options: argparse.Namespace) -> None:
 def run_check_name(paths: list[str], options: argparse.Namespace) -> None:
     """Check a file name and print the outcome for each provider."""
     context = build_context(options)
-    context.pop('report', None)
     result = pathcheck.check_name(options.check_name, context, paths[0] if paths else None)
 
     emit(f'Checking the name: {result["name"]}')
@@ -322,8 +320,8 @@ def run_check_name(paths: list[str], options: argparse.Namespace) -> None:
         emit(f'Full result written to {options.bug_report_output}')
 
 
-def main(args: list[str] | None = None) -> None:
-    """Execute main function for entry point."""
+def main(args: list[str] | None = None) -> int:
+    """Execute main function for entry point. Return the exit code."""
     argument_parser = build_argument_parser()
     args = args or sys.argv[1:]
     options = argument_parser.parse_args(args)
@@ -338,40 +336,42 @@ def main(args: list[str] | None = None) -> None:
 
     if options.check_name:
         run_check_name(paths, options)
-        return
+        return 0
 
     if options.collect:
         run_collect(paths, options)
-        return
+        return 0
 
     if options.bug_report:
         write_bug_report(paths, options)
-        return
+        return 0
 
-    if not paths:
-        if options.version:
-            emit(api.debug_info())
-        else:
-            argument_parser.print_help()
-        return
+    if options.version:
+        emit(api.debug_info())
+        return 0
+
+    if not options.videopath:
+        argument_parser.print_help()
+        return 0
+
+    failed = False
+    for path in options.videopath:
+        if not os.path.isfile(path) and not os.path.isdir(path):
+            logger.error('No such file or folder: %s', path)
+            failed = True
 
     report: typing.MutableMapping[str, str] = {}
     for i, video_path in enumerate(paths):
+        context = build_context(options)
+        if options.report:
+            context['report'] = report
         try:
-            context = {k: v for k, v in vars(options).items() if v is not None}
-            if options.report:
-                context['report'] = report
-            else:
-                del context['report']
-            knowit(video_path, options, context)
-        except ProviderError:
-            logger.exception('Error when processing video')
-        except OSError:
-            logger.exception('OS error when processing video')
-        except UnicodeError:
-            logger.exception('Character encoding error when processing video')
+            if not knowit(video_path, options, context):
+                logger.error('No provider can read %s', video_path)
+                failed = True
         except api.KnowitException as e:
             logger.error(e)
+            failed = True
 
         if options.report and i % 20 == 19 and report:
             console.info('Unknown values so far:')
@@ -382,9 +382,11 @@ def main(args: list[str] | None = None) -> None:
             console.info('Knowit %s found unknown values:', __version__)
             emit(dumps(report, options, vars(options)))
             console.info('Please report them at %s', __url__)
-        else:
+        elif paths and not failed:
             console.info('Knowit %s knows everything. :-)', __version__)
+
+    return int(failed)
 
 
 if __name__ == '__main__':
-    main(sys.argv[1:])
+    sys.exit(main(sys.argv[1:]))
