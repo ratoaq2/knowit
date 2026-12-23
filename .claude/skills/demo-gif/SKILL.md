@@ -76,5 +76,5 @@ Record again after each change. Delete the PNG files when you are done.
 1. Show some frames to the user, with the size and the duration of the GIF.
 2. `README.md` shows `docs/images/demo.gif` with an absolute `raw.githubusercontent.com` URL, so that PyPI
    shows it too. Change its alt text if the content changed.
-3. Record again after each release, so that the GIF shows the new version.
+3. Record again after each release that changes the output.
 4. To commit, use the `ship` skill. Commit `docs/images/demo.gif` and `scripts/demo.tape` together.
