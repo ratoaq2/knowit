@@ -106,10 +106,10 @@ The output to a pipe or a file is always UTF-8.
 | Code | When |
 | --- | --- |
 | 0 | knowit read all the files. A folder with no videos also gives 0. |
-| 1 | A path does not exist, or knowit could not read a file. |
+| 1 | A path does not exist, knowit could not read a file, or knowit could not write to stdout. |
 | 2 | Usage error, for example an unknown option, or `-y` together with `--jsonl`. |
 
-After an error, knowit continues with the other files.
+After a path or file error, knowit continues with the other files. After a write error, it stops.
 
 MediaInfo and mkvmerge do not fail on a damaged file. knowit then gives only the general properties, for
 example the path and the size, and code 0.

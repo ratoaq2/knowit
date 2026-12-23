@@ -41,8 +41,18 @@ logger = logging.getLogger('knowit')
 
 
 def emit(text: str) -> None:
-    """Write data to stdout. Messages go to stderr through the loggers."""
-    print(text, flush=True)
+    """Write data to stdout, or exit with code 1 when stdout cannot be written.
+
+    Messages go to stderr through the loggers.
+    """
+    try:
+        print(text, flush=True)
+    except OSError as e:
+        # For example, `head` closed the pipe, or the disk is full.
+        logger.error('Could not write to stdout: %s', e)
+        # Python flushes stdout again at exit. Send the rest to devnull, so that it shows no second error.
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        sys.exit(1)
 
 
 def build_argument_parser() -> ArgumentParser:

@@ -17,6 +17,8 @@ The notes for older versions are in the [GitHub releases](https://github.com/rat
 - New `--jsonl` option. It writes one JSON object on one line for each file.
 - The output to a pipe or a file is now always UTF-8. Before, it used the system encoding on Windows with
   Python 3.14 or older, and a name such as `Amélie.mkv` was wrong in `jq`.
+- knowit now stops when the reader closes the pipe, for example `knowit --jsonl /medias | head -1`. Before, it
+  continued to read all the files. It writes a message to stderr and exits with code 1.
 
 ## 0.8.2
 
