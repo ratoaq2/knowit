@@ -10,6 +10,7 @@ import yaml
 
 from knowit import api
 from knowit.__main__ import main
+from knowit.pathcheck import MINIMAL_MKV
 
 VIDEO = 'tests/data/videos/test1.mkv'
 
@@ -160,3 +161,28 @@ def test_report_without_unknown_values_writes_nothing_to_stdout() -> None:
     assert result.stdout == ''
     assert 'Parsing: tests/data/videos/test2.mkv' in result.stderr
     assert 'knows everything' in result.stderr
+
+
+def test_output_to_a_pipe_is_utf8(tmp_path: pathlib.Path) -> None:
+    # Given
+    video = tmp_path / 'Amélie 日本 🎬.mkv'
+    video.write_bytes(MINIMAL_MKV)
+
+    # When
+    # Python 3.15 uses UTF-8 by default. An older Python on Windows uses the encoding of the system.
+    result = run_cli(str(video), PYTHONIOENCODING='cp1252')
+
+    # Then
+    assert json.loads(result.stdout)['path'] == str(video)
+
+
+def test_output_to_a_pipe_escapes_an_invalid_file_name() -> None:
+    # Given
+    # On Linux, a file name that is not UTF-8 gives such a character. macOS does not permit the file.
+    code = r"from knowit.__main__ import emit; emit('bad\udce9.mkv')"
+
+    # When
+    result = subprocess.run([sys.executable, '-c', code], capture_output=True, encoding='utf-8', check=False)
+
+    # Then
+    assert result.stdout == 'bad\\udce9.mkv\n'
