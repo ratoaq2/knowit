@@ -1,6 +1,6 @@
 [project]
 name = "knowit"
-version = "0.8.3-dev"
+version = "0.9.0-dev"
 description = "Know your media"
 authors = [
     { name = "Rato" },
