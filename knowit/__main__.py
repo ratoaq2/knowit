@@ -74,7 +74,11 @@ def build_argument_parser() -> ArgumentParser:
     output_opts.add_argument(
         '--report', action='store_true', dest='report', help='Parse media and report all non-detected values'
     )
-    output_opts.add_argument('-y', '--yaml', action='store_true', dest='yaml', help='Display output in yaml format')
+    format_opts = output_opts.add_mutually_exclusive_group()
+    format_opts.add_argument('-y', '--yaml', action='store_true', dest='yaml', help='Display output in yaml format')
+    format_opts.add_argument(
+        '--jsonl', action='store_true', dest='jsonl', help='Display output in json lines format: one line for each file'
+    )
     output_opts.add_argument(
         '-N', '--no-units', action='store_true', dest='no_units', help='Display output without units'
     )
@@ -196,12 +200,14 @@ def _as_yaml(
 def _as_json(
     info: typing.Mapping[str, typing.Any],
     context: typing.Mapping[str, typing.Any],
+    compact: bool = False,
 ) -> str:
-    """Convert info to string using JSON format."""
+    """Convert info to string using JSON format. The compact format has only one line."""
     return json.dumps(
         info,
         cls=get_json_encoder(context),
-        indent=4,
+        indent=None if compact else 4,
+        separators=(',', ':') if compact else None,
         ensure_ascii=False,
     )
 
@@ -212,8 +218,9 @@ def dumps(
     context: typing.Mapping[str, typing.Any],
 ) -> str:
     """Convert info to string using json or yaml format."""
-    convert = _as_yaml if options.yaml else _as_json
-    return convert(info, context)
+    if options.yaml:
+        return _as_yaml(info, context)
+    return _as_json(info, context, compact=options.jsonl)
 
 
 #: Options that drive the CLI itself and mean nothing to a provider.
@@ -226,6 +233,7 @@ CLI_ONLY_OPTIONS = frozenset(
         'collect',
         'collect_output',
         'deep',
+        'jsonl',
         'no_redact',
         'report',
         'version',

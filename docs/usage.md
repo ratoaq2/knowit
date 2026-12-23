@@ -7,10 +7,11 @@ This page is the reference for the knowit command and the Python library. The
 
 ```text
 $ knowit --help
-usage: knowit [-h] [-p PROVIDER] [--debug] [--report] [-y] [-N] [-P PROFILE]
-              [--mediainfo MEDIAINFO] [--ffmpeg FFMPEG] [--mkvmerge MKVMERGE]
-              [--bug-report] [--bug-report-output FILE] [--no-redact]
-              [--check-name NAME] [--collect] [-o FILE] [--deep] [--version]
+usage: knowit [-h] [-p PROVIDER] [--debug] [--report] [-y | --jsonl] [-N]
+              [-P PROFILE] [--mediainfo MEDIAINFO] [--ffmpeg FFMPEG]
+              [--mkvmerge MKVMERGE] [--bug-report] [--bug-report-output FILE]
+              [--no-redact] [--check-name NAME] [--collect] [-o FILE] [--deep]
+              [--version]
               [videopath ...]
 
 positional arguments:
@@ -29,6 +30,8 @@ Output:
                         reporting bugs.
   --report              Parse media and report all non-detected values
   -y, --yaml            Display output in yaml format
+  --jsonl               Display output in json lines format: one line for each
+                        file
   -N, --no-units        Display output without units
   -P, --profile PROFILE
                         Display values according to specified profile: code,
@@ -85,6 +88,14 @@ messages:
 knowit /medias 2>/dev/null | jq -s length
 ```
 
+`--jsonl` writes one compact JSON object on one line for each file
+([JSON Lines](https://jsonlines.org/)). Use it for programs that read line by line:
+
+```bash
+knowit --jsonl /medias > library.jsonl
+duckdb -c "select path, video[1].codec from read_json('library.jsonl')"
+```
+
 `--report` writes only the final list of unknown values to stdout. `--collect` writes nothing to stdout,
 because its data goes to a file.
 
@@ -96,7 +107,7 @@ The output to a pipe or a file is always UTF-8.
 | --- | --- |
 | 0 | knowit read all the files. A folder with no videos also gives 0. |
 | 1 | A path does not exist, or knowit could not read a file. |
-| 2 | Usage error, for example an unknown option. |
+| 2 | Usage error, for example an unknown option, or `-y` together with `--jsonl`. |
 
 After an error, knowit continues with the other files.
 

@@ -14,6 +14,7 @@ The notes for older versions are in the [GitHub releases](https://github.com/rat
   `--bug-report`, and `--check-name` still give 0.
 - For a folder with no videos, knowit writes nothing. Before, it showed the help.
 - `--version` always shows the version, also when you give a path.
+- New `--jsonl` option. It writes one JSON object on one line for each file.
 - The output to a pipe or a file is now always UTF-8. Before, it used the system encoding on Windows with
   Python 3.14 or older, and a name such as `Amélie.mkv` was wrong in `jq`.
 

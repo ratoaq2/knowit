@@ -218,6 +218,43 @@ def test_report_of_a_broken_file_gives_exit_code_1(broken_video: str) -> None:
     assert 'knows everything' not in result.stderr
 
 
+def test_jsonl_writes_one_line_for_each_file(tmp_path: pathlib.Path) -> None:
+    # Given
+    names = {'movie.mkv', 'Amélie 日本.mkv'}
+    for name in names:
+        (tmp_path / name).write_bytes(MINIMAL_MKV)
+
+    # When
+    result = run_cli('--jsonl', str(tmp_path))
+
+    # Then
+    assert result.returncode == 0
+    lines = result.stdout.splitlines()
+    assert {pathlib.Path(json.loads(line)['path']).name for line in lines} == names
+    assert len(lines) == len(names)
+    assert not any('": ' in line for line in lines)
+
+
+def test_jsonl_writes_the_report_on_one_line(
+    unknown_values: dict[str, typing.Any], capsys: pytest.CaptureFixture[str]
+) -> None:
+    # When
+    main(['--jsonl', '--report', VIDEO])
+
+    # Then
+    lines = capsys.readouterr().out.splitlines()
+    assert [json.loads(line) for line in lines] == [unknown_values]
+
+
+def test_jsonl_and_yaml_are_a_usage_error() -> None:
+    # When
+    result = run_cli('--jsonl', '-y', VIDEO)
+
+    # Then
+    assert result.returncode == 2
+    assert 'not allowed with' in result.stderr
+
+
 def test_output_to_a_pipe_is_utf8(tmp_path: pathlib.Path) -> None:
     # Given
     video = tmp_path / 'Amélie 日本 🎬.mkv'
