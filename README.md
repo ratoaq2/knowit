@@ -49,7 +49,6 @@ Each provider gives a different set of properties. The full list for each provid
 
    ```text
    $ knowit -y -P human movie.mkv
-   ...
    movie.mkv:
      title: Big Buck Bunny - test 8
      path: movie.mkv
@@ -165,6 +164,7 @@ print(info['video'][0]['codec'])  # H.264
 | --- | --- |
 | `-p`, `--provider` | Use this provider: `mediainfo`, `ffmpeg`, `mkvmerge`, or `enzyme`. |
 | `-y`, `--yaml` | Show the result in YAML. The default is JSON. |
+| `--jsonl` | Show the result in JSON Lines: one line for each file. |
 | `-P`, `--profile` | Show the values with this profile: `default`, `human`, `technical`, or `code`. |
 | `-N`, `--no-units` | Show the values without units. |
 | `--mediainfo`, `--ffmpeg`, `--mkvmerge` | Look for the program in this folder. |

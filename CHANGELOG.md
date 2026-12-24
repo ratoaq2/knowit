@@ -4,6 +4,24 @@ The notes for older versions are in the [GitHub releases](https://github.com/rat
 
 ## Unreleased
 
+- **Breaking**: the `knowit` command now writes only data to stdout. Messages, progress, and errors go to
+  stderr. Thus `knowit movie.mkv | jq .video` and `knowit -y movie.mkv > movie.yml` work. The lines
+  `For: <path>` and `Knowit <version> found:` are gone. A script that reads the `For:` line must use the
+  `path` value of the data. The Python API does not change.
+- **Breaking**: the `knowit` command now exits with code 1 when a path does not exist, or when knowit cannot
+  read a file. It writes a message to stderr, not the help or `{}`, and continues with the other files. Before,
+  the exit code was 0. A script that reads a folder with some bad files now sees code 1. `--collect`,
+  `--bug-report`, and `--check-name` still give 0.
+- For a folder with no videos, knowit writes nothing. Before, it showed the help.
+- `--version` always shows the version, also when you give a path.
+- New `--jsonl` option. It writes one JSON object on one line for each file.
+- The output to a pipe or a file is now always UTF-8. Before, it used the system encoding on Windows with
+  Python 3.14 or older, and a name such as `Amélie.mkv` was wrong in `jq`.
+- knowit now stops when the reader closes the pipe, for example `knowit --jsonl /medias | head -1`. Before, it
+  continued to read all the files. It writes a message to stderr and exits with code 1.
+- New types `MediaMetadata`, `VideoTrack`, `AudioTrack`, and `SubtitleTrack` for the result of `know()`. Use them
+  with `typing.cast`. The signature of `know()` does not change.
+
 ## 0.8.2
 
 - The mediainfo provider works again with pymediainfo 8.0. It failed to load with the error

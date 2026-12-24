@@ -7,10 +7,11 @@ This page is the reference for the knowit command and the Python library. The
 
 ```text
 $ knowit --help
-usage: knowit [-h] [-p PROVIDER] [--debug] [--report] [-y] [-N] [-P PROFILE]
-              [--mediainfo MEDIAINFO] [--ffmpeg FFMPEG] [--mkvmerge MKVMERGE]
-              [--bug-report] [--bug-report-output FILE] [--no-redact]
-              [--check-name NAME] [--collect] [-o FILE] [--deep] [--version]
+usage: knowit [-h] [-p PROVIDER] [--debug] [--report] [-y | --jsonl] [-N]
+              [-P PROFILE] [--mediainfo MEDIAINFO] [--ffmpeg FFMPEG]
+              [--mkvmerge MKVMERGE] [--bug-report] [--bug-report-output FILE]
+              [--no-redact] [--check-name NAME] [--collect] [-o FILE] [--deep]
+              [--version]
               [videopath ...]
 
 positional arguments:
@@ -29,6 +30,8 @@ Output:
                         reporting bugs.
   --report              Parse media and report all non-detected values
   -y, --yaml            Display output in yaml format
+  --jsonl               Display output in json lines format: one line for each
+                        file
   -N, --no-units        Display output without units
   -P, --profile PROFILE
                         Display values according to specified profile: code,
@@ -67,6 +70,52 @@ Information:
 
 The bug report options and `--collect` are in
 [Troubleshooting](troubleshooting.md).
+
+## Output
+
+knowit writes the data to stdout. Messages, progress, and errors go to stderr. So you can send the data to
+another program, for example [jq](https://jqlang.org/), or to a file:
+
+```bash
+knowit movie.mkv | jq .video
+knowit -y movie.mkv > movie.yml
+```
+
+For a folder, knowit writes one JSON document for each file. This command counts the files, and hides the
+messages:
+
+```bash
+knowit /medias 2>/dev/null | jq -s length
+```
+
+`--jsonl` writes one compact JSON object on one line for each file
+([JSON Lines](https://jsonlines.org/)). Use it for programs that read line by line:
+
+```bash
+knowit --jsonl /medias > library.jsonl
+duckdb -c "select path, video[1].codec from read_json('library.jsonl')"
+```
+
+`--report` writes only the final list of unknown values to stdout. `--collect` writes nothing to stdout,
+because its data goes to a file.
+
+The output to a pipe or a file is always UTF-8.
+
+### Exit codes
+
+| Code | When |
+| --- | --- |
+| 0 | knowit read all the files. A folder with no videos also gives 0. |
+| 1 | A path does not exist, knowit could not read a file, or knowit could not write to stdout. |
+| 2 | Usage error, for example an unknown option, or `-y` together with `--jsonl`. |
+
+After a path or file error, knowit continues with the other files. After a write error, it stops.
+
+MediaInfo and mkvmerge do not fail on a damaged file. knowit then gives only the general properties, for
+example the path and the size, and code 0.
+
+`--collect`, `--bug-report`, and `--check-name` give 0 also when a path does not exist or a provider cannot
+read a file. With `--report`, unknown values do not change the exit code.
 
 ## Providers
 
@@ -176,6 +225,21 @@ print(info['video'][0]['codec'])  # H264
 Python objects, for example a `datetime.timedelta` for `duration`, and a `pint` quantity for `size` when
 `pint` is installed.
 
+To get type help for the result, cast it to `MediaMetadata`:
+
+```python
+import typing
+
+from knowit import MediaMetadata, know
+
+info = typing.cast(MediaMetadata, know('/medias/movie.mkv'))
+for track in info.get('video', []):
+    print(track.get('codec'))
+```
+
+`knowit/result.py` gives all the keys and their types: `MediaMetadata`, `VideoTrack`, `AudioTrack`, and
+`SubtitleTrack`. Every key is optional, because each provider gives a different set of keys.
+
 The options `dict` has the same keys as the command options:
 
 | Key | Command option |
@@ -201,4 +265,10 @@ All the options work in the same way, for example:
 
 ```bash
 docker run -it --rm -v /medias:/medias ratoaq2/knowit -y -P human /medias/movie.mkv
+```
+
+To send the data to another program or to a file, remove `-it`. With `-t`, Docker puts stderr into stdout:
+
+```bash
+docker run --rm -v /medias:/medias ratoaq2/knowit /medias/movie.mkv | jq .video
 ```

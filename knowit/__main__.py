@@ -18,25 +18,41 @@ from knowit import (
     pathcheck,
 )
 from knowit.environment import format_section
-from knowit.provider import ProviderError
 from knowit.serializer import (
     get_json_encoder,
     get_yaml_dumper,
 )
 from knowit.utils import recurse_paths
 
-# A media path may hold characters the console cannot encode, which is a common cause
-# of reports in itself. Escaping them keeps the output readable instead of failing with
-# a UnicodeEncodeError on top of the problem being reported.
+# A program that reads a pipe or a file expects UTF-8. Before Python 3.15, Windows uses the system encoding
+# there, for example cp1252. A terminal keeps its encoding (None).
+# A media path may hold characters that the encoding does not have. Escape them, do not fail. stderr already
+# does this.
 if isinstance(sys.stdout, io.TextIOWrapper):
-    sys.stdout.reconfigure(errors='backslashreplace')
+    encoding = None if sys.stdout.isatty() else 'utf-8'
+    sys.stdout.reconfigure(encoding=encoding, errors='backslashreplace')
 
-logging.basicConfig(stream=sys.stdout, format='%(message)s')
+logging.basicConfig(stream=sys.stderr, format='%(message)s')
 logging.getLogger('CONSOLE').setLevel(logging.INFO)
 logging.getLogger('knowit').setLevel(logging.ERROR)
 
 console = logging.getLogger('CONSOLE')
 logger = logging.getLogger('knowit')
+
+
+def emit(text: str) -> None:
+    """Write data to stdout, or exit with code 1 when stdout cannot be written.
+
+    Messages go to stderr through the loggers.
+    """
+    try:
+        print(text, flush=True)
+    except OSError as e:
+        # For example, `head` closed the pipe, or the disk is full.
+        logger.error('Could not write to stdout: %s', e)
+        # Python flushes stdout again at exit. Send the rest to devnull, so that it shows no second error.
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        sys.exit(1)
 
 
 def build_argument_parser() -> ArgumentParser:
@@ -68,7 +84,11 @@ def build_argument_parser() -> ArgumentParser:
     output_opts.add_argument(
         '--report', action='store_true', dest='report', help='Parse media and report all non-detected values'
     )
-    output_opts.add_argument('-y', '--yaml', action='store_true', dest='yaml', help='Display output in yaml format')
+    format_opts = output_opts.add_mutually_exclusive_group()
+    format_opts.add_argument('-y', '--yaml', action='store_true', dest='yaml', help='Display output in yaml format')
+    format_opts.add_argument(
+        '--jsonl', action='store_true', dest='jsonl', help='Display output in json lines format: one line for each file'
+    )
     output_opts.add_argument(
         '-N', '--no-units', action='store_true', dest='no_units', help='Display output without units'
     )
@@ -162,16 +182,13 @@ def knowit(
     options: argparse.Namespace,
     context: typing.MutableMapping[str, typing.Any],
 ) -> typing.Mapping[str, typing.Any]:
-    """Extract video metadata."""
+    """Read one file and write its metadata. The result is empty when no provider can read the file."""
     context['path'] = video_path
-    if not options.report:
-        console.info('For: %s', video_path)
-    else:
+    if options.report:
         console.info('Parsing: %s', video_path)
     info = api.know(video_path, context)
-    if not options.report:
-        console.info('Knowit %s found: ', __version__)
-        console.info(dumps(info, options, context))
+    if info and not options.report:
+        emit(dumps(info, options, context))
     return info
 
 
@@ -193,12 +210,14 @@ def _as_yaml(
 def _as_json(
     info: typing.Mapping[str, typing.Any],
     context: typing.Mapping[str, typing.Any],
+    compact: bool = False,
 ) -> str:
-    """Convert info to string using JSON format."""
+    """Convert info to string using JSON format. The compact format has only one line."""
     return json.dumps(
         info,
         cls=get_json_encoder(context),
-        indent=4,
+        indent=None if compact else 4,
+        separators=(',', ':') if compact else None,
         ensure_ascii=False,
     )
 
@@ -209,8 +228,9 @@ def dumps(
     context: typing.Mapping[str, typing.Any],
 ) -> str:
     """Convert info to string using json or yaml format."""
-    convert = _as_yaml if options.yaml else _as_json
-    return convert(info, context)
+    if options.yaml:
+        return _as_yaml(info, context)
+    return _as_json(info, context, compact=options.jsonl)
 
 
 #: Options that drive the CLI itself and mean nothing to a provider.
@@ -223,7 +243,9 @@ CLI_ONLY_OPTIONS = frozenset(
         'collect',
         'collect_output',
         'deep',
+        'jsonl',
         'no_redact',
+        'report',
         'version',
         'yaml',
     }
@@ -238,13 +260,12 @@ def build_context(options: argparse.Namespace) -> dict[str, typing.Any]:
 def write_bug_report(paths: list[str], options: argparse.Namespace) -> None:
     """Build a bug report and write it where the user asked for it."""
     context = build_context(options)
-    context.pop('report', None)
     report = bugreport.build_report(paths, context, anonymize=not options.no_redact)
     content = bugreport.dump_report(report)
 
     destination = options.bug_report_output or bugreport.default_output_path()
     if destination == '-':
-        console.info(content)
+        emit(content)
         return
 
     try:
@@ -252,7 +273,7 @@ def write_bug_report(paths: list[str], options: argparse.Namespace) -> None:
             stream.write(content)
     except OSError:
         logger.exception('Could not write the bug report, printing it instead')
-        console.info(content)
+        emit(content)
         return
 
     console.info('Bug report written to %s', destination)
@@ -294,32 +315,31 @@ def run_collect(paths: list[str], options: argparse.Namespace) -> None:
 def run_check_name(paths: list[str], options: argparse.Namespace) -> None:
     """Check a file name and print the outcome for each provider."""
     context = build_context(options)
-    context.pop('report', None)
     result = pathcheck.check_name(options.check_name, context, paths[0] if paths else None)
 
-    console.info('Checking the name: %s', result['name'])
-    console.info('Using %s', result['sample'])
-    console.info('')
+    emit(f'Checking the name: {result["name"]}')
+    emit(f'Using {result["sample"]}')
+    emit('')
 
     path_info = (result['candidate'] or {}).get('path')
     if path_info:
-        console.info('\n'.join(format_section('path', path_info)))
-        console.info('')
+        emit('\n'.join(format_section('path', path_info)))
+        emit('')
 
-    console.info('\n'.join(format_section('result', result['verdict'])))
-    console.info('')
-    console.info('Add --bug-report-output to keep the full detail:')
-    console.info('  knowit --check-name %r --bug-report-output report.yml', options.check_name)
+    emit('\n'.join(format_section('result', result['verdict'])))
+    emit('')
+    emit('Add --bug-report-output to keep the full detail:')
+    emit(f'  knowit --check-name {options.check_name!r} --bug-report-output report.yml')
 
     if options.bug_report_output:
         content = bugreport.dump_report(result)
         with open(options.bug_report_output, 'w', encoding='utf-8') as stream:
             stream.write(content)
-        console.info('Full result written to %s', options.bug_report_output)
+        emit(f'Full result written to {options.bug_report_output}')
 
 
-def main(args: list[str] | None = None) -> None:
-    """Execute main function for entry point."""
+def main(args: list[str] | None = None) -> int:
+    """Execute main function for entry point. Return the exit code."""
     argument_parser = build_argument_parser()
     args = args or sys.argv[1:]
     options = argument_parser.parse_args(args)
@@ -334,40 +354,42 @@ def main(args: list[str] | None = None) -> None:
 
     if options.check_name:
         run_check_name(paths, options)
-        return
+        return 0
 
     if options.collect:
         run_collect(paths, options)
-        return
+        return 0
 
     if options.bug_report:
         write_bug_report(paths, options)
-        return
+        return 0
 
-    if not paths:
-        if options.version:
-            console.info(api.debug_info())
-        else:
-            argument_parser.print_help()
-        return
+    if options.version:
+        emit(api.debug_info())
+        return 0
+
+    if not options.videopath:
+        argument_parser.print_help()
+        return 0
+
+    failed = False
+    for path in options.videopath:
+        if not os.path.isfile(path) and not os.path.isdir(path):
+            logger.error('No such file or folder: %s', path)
+            failed = True
 
     report: typing.MutableMapping[str, str] = {}
     for i, video_path in enumerate(paths):
+        context = build_context(options)
+        if options.report:
+            context['report'] = report
         try:
-            context = {k: v for k, v in vars(options).items() if v is not None}
-            if options.report:
-                context['report'] = report
-            else:
-                del context['report']
-            knowit(video_path, options, context)
-        except ProviderError:
-            logger.exception('Error when processing video')
-        except OSError:
-            logger.exception('OS error when processing video')
-        except UnicodeError:
-            logger.exception('Character encoding error when processing video')
+            if not knowit(video_path, options, context):
+                logger.error('No provider can read %s', video_path)
+                failed = True
         except api.KnowitException as e:
             logger.error(e)
+            failed = True
 
         if options.report and i % 20 == 19 and report:
             console.info('Unknown values so far:')
@@ -376,11 +398,13 @@ def main(args: list[str] | None = None) -> None:
     if options.report:
         if report:
             console.info('Knowit %s found unknown values:', __version__)
-            console.info(dumps(report, options, vars(options)))
+            emit(dumps(report, options, vars(options)))
             console.info('Please report them at %s', __url__)
-        else:
+        elif paths and not failed:
             console.info('Knowit %s knows everything. :-)', __version__)
+
+    return int(failed)
 
 
 if __name__ == '__main__':
-    main(sys.argv[1:])
+    sys.exit(main(sys.argv[1:]))

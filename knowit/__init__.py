@@ -96,5 +96,6 @@ VIDEO_EXTENSIONS = (
 )
 
 from knowit.api import KnowitException, know
+from knowit.result import AudioTrack, MediaMetadata, SubtitleTrack, VideoTrack
 
-__all__ = ['KnowitException', 'know']
+__all__ = ['AudioTrack', 'KnowitException', 'MediaMetadata', 'SubtitleTrack', 'VideoTrack', 'know']
