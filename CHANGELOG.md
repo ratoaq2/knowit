@@ -2,7 +2,7 @@
 
 The notes for older versions are in the [GitHub releases](https://github.com/ratoaq2/knowit/releases).
 
-## Unreleased
+## 0.9.0
 
 - **Breaking**: the `knowit` command now writes only data to stdout. Messages, progress, and errors go to
   stderr. Thus `knowit movie.mkv | jq .video` and `knowit -y movie.mkv > movie.yml` work. The lines
