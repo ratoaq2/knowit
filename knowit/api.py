@@ -1,3 +1,4 @@
+import functools
 import os
 import traceback
 import typing
@@ -29,6 +30,9 @@ provider_names = _provider_map.keys()
 
 available_providers: dict[str, Provider] = {}
 
+# know() initializes for each file, and parsing the YAML takes longer than reading some files.
+_build_config = functools.cache(Config.build)
+
 
 class KnowitException(Exception):
     """Exception raised when knowit encounters an internal error."""
@@ -37,7 +41,9 @@ class KnowitException(Exception):
 def initialize(context: typing.Mapping[str, typing.Any] | None = None, *, force: bool = False) -> None:
     """Initialize knowit, reload provider if a new suggested path is given."""
     context = context or {}
-    config = Config.build(context.get('config'))
+    if force:
+        _build_config.cache_clear()
+    config = _build_config(context.get('config'))
     for name, provider_cls in _provider_map.items():
         general_config = getattr(config, 'general', {})
         suggested_path = context.get(name) or general_config.get(name)

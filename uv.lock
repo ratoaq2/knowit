@@ -1033,15 +1033,15 @@ wheels = [
 
 [[package]]
 name = "trakit"
-version = "0.6.0"
+version = "0.7.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "babelfish" },
     { name = "rebulk" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/6b/41/b79e900ab273bc9615604e273a184212b89db18aac2bf849add45c0894e0/trakit-0.6.0.tar.gz", hash = "sha256:1cbc188313e45cd2a9ee6bb8590a9d10f94c7a96104e103aeed8e114d405bc34", size = 46927, upload-time = "2026-11-24T17:18:57.986Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/79/ec/07ebeeed4aa0c5b65c1be3a8a85b209e37bdf65601a9f3d63c46fbb0162b/trakit-0.7.1.tar.gz", hash = "sha256:43e53b52a678ae996a76302be126c0ad93036254edc9c535a8d740d38767cc70", size = 49207, upload-time = "2026-12-26T17:02:46.366Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/01/f0/ec901d5cff5a974435a0688b18032322dc5365b8b2089cb70009d8371891/trakit-0.6.0-py3-none-any.whl", hash = "sha256:861d6afc661eb5df9c799b22319c4bfd586bfa6db56756c7b896583b504b001b", size = 24342, upload-time = "2026-11-24T17:18:57.104Z" },
+    { url = "https://files.pythonhosted.org/packages/66/25/a8b5f59aefb2d11a2d8d953740b953da1c86cedb96c3f04672352f065536/trakit-0.7.1-py3-none-any.whl", hash = "sha256:95aab5eae1ccfc81f880f0b88ce6cd05da9191a691601367c40a89da165aa9d0", size = 25306, upload-time = "2026-12-26T17:02:45.652Z" },
 ]
 
 [[package]]
