@@ -6,6 +6,7 @@ from decimal import Decimal
 from logging import NullHandler, getLogger
 from subprocess import check_output
 
+from knowit import MATROSKA_EXTENSIONS
 from knowit.config import Config
 from knowit.core import Property
 from knowit.properties import (
@@ -222,8 +223,8 @@ class MkvMergeProvider(Provider):
         return bool(self.executor)
 
     def accepts(self, video_path: str) -> bool:
-        """Accept Matroska videos when mkvmerge is available."""
-        return self.loaded() and video_path.lower().endswith(('.mkv', '.mka', '.mks'))
+        """Accept Matroska files when mkvmerge is available."""
+        return self.loaded() and video_path.lower().endswith(MATROSKA_EXTENSIONS)
 
     @classmethod
     def extract_info(cls, video_path: str) -> typing.Any:

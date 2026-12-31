@@ -4,6 +4,8 @@ import typing
 import pytest
 
 from knowit import KnowitException, know
+from knowit.config import Config
+from knowit.providers.enzyme import EnzymeProvider
 
 from . import JsonMedia, Media, assert_expected, id_func, mediafiles
 
@@ -37,6 +39,22 @@ def test_enzyme_provider_real_media(media: Media, options: dict[str, typing.Any]
         # Then
         assert_expected(media.expected_data, actual, options)
         assert pickle.loads(pickle.dumps(actual)) == actual
+
+
+@pytest.mark.parametrize(
+    ('path', 'expected'),
+    [
+        ('video.mkv', True),
+        ('video.MKV', True),
+        ('video.mk3d', True),
+        ('video.webm', True),
+        ('audio.mka', True),
+        ('subtitle.mks', True),
+        ('video.mp4', False),
+    ],
+)
+def test_accepts(config: Config, path: str, expected: bool) -> None:
+    assert EnzymeProvider(config).accepts(path) is expected
 
 
 @pytest.mark.parametrize(

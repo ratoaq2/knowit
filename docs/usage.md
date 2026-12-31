@@ -126,8 +126,8 @@ accepts the file, in this order:
 | --- | --- | --- | --- |
 | `mediainfo` | [MediaInfo](https://mediaarea.net/MediaInfo) | All video files | Gives the most information. |
 | `ffmpeg` | ffprobe, from [FFmpeg](https://ffmpeg.org/download.html) | All video files | |
-| `mkvmerge` | mkvmerge, from [MKVToolNix](https://mkvtoolnix.download/downloads.html) | `.mkv`, `.mka`, `.mks` | |
-| `enzyme` | Included in knowit | `.mkv` | Gives less information. |
+| `mkvmerge` | mkvmerge, from [MKVToolNix](https://mkvtoolnix.download/downloads.html) | `.mkv`, `.mk3d`, `.webm`, `.mka`, `.mks` | |
+| `enzyme` | Included in knowit | `.mkv`, `.mk3d`, `.webm`, `.mka`, `.mks` | Gives less information. |
 
 To use one provider only, give `-p`, for example `knowit -p ffmpeg movie.mkv`.
 

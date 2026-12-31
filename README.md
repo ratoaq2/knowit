@@ -186,7 +186,7 @@ wrong value.
 
 **Which files does knowit read?**
 With MediaInfo or ffprobe, knowit reads all common video files, for example `.mkv`, `.mp4`, `.avi`, and
-`.ts`. With only mkvmerge or enzyme, knowit reads only Matroska files (`.mkv`).
+`.ts`. With only mkvmerge or enzyme, knowit reads only Matroska files, for example `.mkv`.
 
 **Does knowit send my files or file names anywhere?**
 No. knowit reads the files on your computer. It does not use the network. A bug report or a collect file

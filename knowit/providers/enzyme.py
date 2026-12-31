@@ -6,6 +6,7 @@ from logging import NullHandler, getLogger
 
 import enzyme
 
+from knowit import MATROSKA_EXTENSIONS
 from knowit.config import Config
 from knowit.core import Property
 from knowit.properties import (
@@ -157,8 +158,8 @@ class EnzymeProvider(Provider):
         return True
 
     def accepts(self, video_path: str) -> bool:
-        """Accept only MKV files."""
-        return video_path.lower().endswith('.mkv')
+        """Accept only Matroska files."""
+        return video_path.lower().endswith(MATROSKA_EXTENSIONS)
 
     @classmethod
     def extract_info(cls, video_path: str) -> typing.Any:
