@@ -8,6 +8,8 @@ video:
   width: 1024 pixel
   height: 576 pixel
   scan_type: PROGRESSIVE
+  aspect_ratio: 1.778
+  pixel_aspect_ratio: 1.0
   resolution: 576p
   codec: H264
   default: true
@@ -17,6 +19,7 @@ audio:
   codec: MP3
   channels_count: 2
   channels: '2.0'
+  sampling_rate: 48000 Hz
   default: true
 provider:
   name: enzyme

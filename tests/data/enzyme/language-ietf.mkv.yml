@@ -7,6 +7,8 @@ video:
   width: 64 pixel
   height: 64 pixel
   scan_type: PROGRESSIVE
+  aspect_ratio: 1.0
+  pixel_aspect_ratio: 1.0
   resolution: 240p
   codec: H264
 audio:
@@ -15,6 +17,7 @@ audio:
   codec: AC3
   channels_count: 1
   channels: '1.0'
+  sampling_rate: 44100 Hz
   default: true
 subtitle:
 - id: 3

@@ -95,6 +95,9 @@ VIDEO_EXTENSIONS = (
     '.xvid',
 )
 
+#: Matroska extensions: video, 3D video, WebM, audio, and subtitles
+MATROSKA_EXTENSIONS = ('.mkv', '.mk3d', '.webm', '.mka', '.mks')
+
 from knowit.api import KnowitException, know
 from knowit.result import AudioTrack, MediaMetadata, SubtitleTrack, VideoTrack
 

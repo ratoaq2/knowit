@@ -4,6 +4,15 @@ The notes for older versions are in the [GitHub releases](https://github.com/rat
 
 ## Unreleased
 
+- The enzyme provider now gives `aspect_ratio` and `pixel_aspect_ratio` for a video, and `sampling_rate` and
+  `bit_depth` for audio.
+- The mkvmerge and enzyme providers now read `.mk3d` and `.webm` files. The enzyme provider now also reads `.mka`
+  and `.mks` files. When knowit has only enzyme, a damaged file of these types now raises `KnowitException`, as a
+  `.mkv` file does. Before, `know()` returned `{}`.
+- Fix: with enzyme, `resolution` now uses the display size. Before, a video of 1024x576 that a player shows as
+  1354x576 was `576p`, not `1080p`.
+- Fix: with all providers, `resolution` is no longer one step too high for SD video with TV pixel aspect ratios
+  (16:11 and 40:33) or for a height such as 1088. Before, a 720x576 video with 16:11 pixels was `720p`, not `576p`.
 - Fix: an uppercase 3-letter language code, such as `FRE` or `GER`, is no longer `und`.
 
 ## 0.9.1

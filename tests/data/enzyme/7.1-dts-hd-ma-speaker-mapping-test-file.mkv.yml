@@ -8,6 +8,8 @@ video:
   width: 1920 pixel
   height: 1080 pixel
   scan_type: PROGRESSIVE
+  aspect_ratio: 1.778
+  pixel_aspect_ratio: 1.0
   resolution: 1080p
   codec: H264
   default: true
@@ -18,6 +20,7 @@ audio:
   codec: DTS
   channels_count: 6
   channels: '5.1'
+  sampling_rate: 48000 Hz
   default: true
 provider:
   name: enzyme

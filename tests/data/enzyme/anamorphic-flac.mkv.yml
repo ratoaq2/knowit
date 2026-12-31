@@ -1,0 +1,28 @@
+duration: 0:00:01
+path: tests/data/enzyme/anamorphic-flac.mkv
+container: mkv
+video:
+- id: 1
+  language: und
+  width: 720 pixel
+  height: 576 pixel
+  scan_type: PROGRESSIVE
+  aspect_ratio: 1.778
+  pixel_aspect_ratio: 1.422
+  resolution: 576p
+  codec: H265
+audio:
+- id: 2
+  language: und
+  codec: FLAC
+  channels_count: 1
+  channels: '1.0'
+  bit_depth: 24 bit
+  sampling_rate: 96000 Hz
+subtitle:
+- id: 3
+  language: pt-BR
+  format: SUBRIP
+  default: true
+provider:
+  name: enzyme

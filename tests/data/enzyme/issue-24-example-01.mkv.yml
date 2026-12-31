@@ -8,6 +8,8 @@ video:
   width: 1280 pixel
   height: 720 pixel
   scan_type: PROGRESSIVE
+  aspect_ratio: 1.778
+  pixel_aspect_ratio: 1.0
   resolution: 720p
   codec: H264
   default: true
@@ -16,6 +18,7 @@ audio:
   codec: AC3
   channels_count: 2
   channels: '2.0'
+  sampling_rate: 48000 Hz
   language: pt
   forced: true
   default: true
@@ -24,6 +27,7 @@ audio:
   codec: AC3
   channels_count: 2
   channels: '2.0'
+  sampling_rate: 48000 Hz
   language: en
 provider:
   name: enzyme

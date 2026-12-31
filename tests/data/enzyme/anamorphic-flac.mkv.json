@@ -1,0 +1,66 @@
+{
+    "info": {
+        "duration": "0:00:01",
+        "date_utc": "2026-12-31 11:21:12",
+        "muxing_app": "libebml v1.4.7 + libmatroska v1.7.2",
+        "writing_app": "mkvmerge v104.0 ('Chimera') 64-bit"
+    },
+    "video_tracks": [
+        {
+            "type": 1,
+            "number": 1,
+            "language": "und",
+            "language_ietf": "und",
+            "enabled": true,
+            "default": false,
+            "forced": false,
+            "lacing": false,
+            "codec_id": "V_MPEGH/ISO/HEVC",
+            "width": 720,
+            "height": 576,
+            "interlaced": false,
+            "stereo_mode": 0,
+            "crop": {
+                "top": 0,
+                "bottom": 0,
+                "left": 0,
+                "right": 0
+            },
+            "display_width": 1024,
+            "display_height": 576,
+            "display_unit": 0
+        }
+    ],
+    "audio_tracks": [
+        {
+            "type": 2,
+            "number": 2,
+            "language": "und",
+            "language_ietf": "und",
+            "enabled": true,
+            "default": false,
+            "forced": false,
+            "lacing": true,
+            "codec_id": "A_FLAC",
+            "sampling_frequency": 96000.0,
+            "channels": 1,
+            "bit_depth": 24
+        }
+    ],
+    "subtitle_tracks": [
+        {
+            "type": 17,
+            "number": 3,
+            "language": "por",
+            "language_ietf": "pt-BR",
+            "enabled": true,
+            "default": true,
+            "forced": false,
+            "lacing": false,
+            "codec_id": "S_TEXT/UTF8"
+        }
+    ],
+    "chapters": [],
+    "tags": [],
+    "recurse_seek_head": false
+}
