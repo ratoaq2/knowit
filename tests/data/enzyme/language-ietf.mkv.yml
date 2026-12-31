@@ -1,0 +1,33 @@
+duration: 0:00:01
+path: tests/data/enzyme/language-ietf.mkv
+container: mkv
+video:
+- id: 1
+  language: bg-BG
+  width: 64 pixel
+  height: 64 pixel
+  scan_type: PROGRESSIVE
+  resolution: 240p
+  codec: H264
+audio:
+- id: 2
+  language: en-US
+  codec: AC3
+  channels_count: 1
+  channels: '1.0'
+  default: true
+subtitle:
+- id: 3
+  language: pt-BR
+  format: SUBRIP
+  default: true
+- id: 4
+  language: es-419
+  format: SUBRIP
+  default: true
+- id: 5
+  language: de
+  format: SUBRIP
+  default: true
+provider:
+  name: enzyme

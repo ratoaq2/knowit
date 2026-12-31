@@ -1,0 +1,84 @@
+{
+    "info": {
+        "duration": "0:00:01",
+        "date_utc": "2026-12-31 07:14:54",
+        "muxing_app": "libebml v1.4.7 + libmatroska v1.7.2",
+        "writing_app": "mkvmerge v104.0 ('Chimera') 64-bit"
+    },
+    "video_tracks": [
+        {
+            "type": 1,
+            "number": 1,
+            "language": "bul",
+            "language_ietf": "bg-BG",
+            "enabled": true,
+            "default": false,
+            "forced": false,
+            "lacing": false,
+            "codec_id": "V_MPEG4/ISO/AVC",
+            "width": 64,
+            "height": 64,
+            "interlaced": false,
+            "stereo_mode": 0,
+            "crop": {
+                "top": 0,
+                "bottom": 0,
+                "left": 0,
+                "right": 0
+            },
+            "display_width": 64,
+            "display_height": 64,
+            "display_unit": 0
+        }
+    ],
+    "audio_tracks": [
+        {
+            "type": 2,
+            "number": 2,
+            "language_ietf": "en-US",
+            "enabled": true,
+            "default": true,
+            "forced": false,
+            "lacing": true,
+            "codec_id": "A_AC3",
+            "sampling_frequency": 44100.0,
+            "channels": 1
+        }
+    ],
+    "subtitle_tracks": [
+        {
+            "type": 17,
+            "number": 3,
+            "language_ietf": "pt-BR",
+            "enabled": true,
+            "default": true,
+            "forced": false,
+            "lacing": false,
+            "codec_id": "S_TEXT/UTF8"
+        },
+        {
+            "type": 17,
+            "number": 4,
+            "language": "spa",
+            "language_ietf": "es-419",
+            "enabled": true,
+            "default": true,
+            "forced": false,
+            "lacing": false,
+            "codec_id": "S_TEXT/UTF8"
+        },
+        {
+            "type": 17,
+            "number": 5,
+            "language": "ger",
+            "enabled": true,
+            "default": true,
+            "forced": false,
+            "lacing": false,
+            "codec_id": "S_TEXT/UTF8"
+        }
+    ],
+    "chapters": [],
+    "tags": [],
+    "recurse_seek_head": false
+}

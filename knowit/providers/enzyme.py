@@ -54,8 +54,8 @@ class EnzymeProvider(Provider):
                 'video': {
                     'id': Basic('number', data_type=int, description='video track number'),
                     'name': Property('name', description='video track name'),
-                    # Matroska default (RFC 9559). enzyme does not read LanguageBCP47, which overrides it.
-                    'language': Language('language', default='eng', description='video language'),
+                    # 'eng' is the Matroska default (RFC 9559). enzyme before 0.6 does not give language_ietf.
+                    'language': Language('language_ietf', 'language', default='eng', description='video language'),
                     'width': Quantity('width', unit=units.pixel),
                     'height': Quantity('height', unit=units.pixel),
                     'scan_type': YesNo(
@@ -77,7 +77,7 @@ class EnzymeProvider(Provider):
                 'audio': {
                     'id': Basic('number', data_type=int, description='audio track number'),
                     'name': Property('name', description='audio track name'),
-                    'language': Language('language', default='eng', description='audio language'),
+                    'language': Language('language_ietf', 'language', default='eng', description='audio language'),
                     'codec': AudioCodec(config, 'codec_id', description='audio codec'),
                     'channels_count': Basic('channels', data_type=int, description='audio channels count'),
                     'channels': None,  # populated with AudioChannelsRule
@@ -89,7 +89,7 @@ class EnzymeProvider(Provider):
                 'subtitle': {
                     'id': Basic('number', data_type=int, description='subtitle track number'),
                     'name': Property('name', description='subtitle track name'),
-                    'language': Language('language', default='eng', description='subtitle language'),
+                    'language': Language('language_ietf', 'language', default='eng', description='subtitle language'),
                     'hearing_impaired': None,  # populated with HearingImpairedRule
                     'closed_caption': None,  # populated with ClosedCaptionRule
                     'format': SubtitleFormat(config, 'codec_id', description='subtitle format'),

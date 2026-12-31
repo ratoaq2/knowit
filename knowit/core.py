@@ -55,7 +55,7 @@ class Property(Reportable[T]):
     def __init__(
         self,
         *args: str,
-        default: T | None = None,
+        default: typing.Any = None,
         private: bool = False,
         description: str | None = None,
         delimiter: str = ' / ',
@@ -85,11 +85,12 @@ class Property(Reportable[T]):
         for name in self.names:
             names = name.split('.')
             value = self._extract_value(track, name, names)
-            if value is None:
-                if self.default is None:
-                    continue
-
+            if value is None and name == self.names[-1]:
+                # No other name can give the value
                 value = self.default
+
+            if value is None:
+                continue
 
             if isinstance(value, bytes):
                 value = value.decode()
