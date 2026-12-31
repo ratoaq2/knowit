@@ -53,7 +53,14 @@ def test_language_reports_non_string_values(context: dict[str, typing.Any]) -> N
         ('eng', babelfish.Language('eng')),
         ('deu', babelfish.Language('deu')),
         ('pt-BR', babelfish.Language('por', 'BR')),
+        ('zh-Hans', babelfish.Language('zho', script='Hans')),
+        ('zh-Hans-CN', babelfish.Language('zho', 'CN', 'Hans')),
+        ('zh-CN-Hans', babelfish.Language('zho', 'CN', 'Hans')),
         ('English', babelfish.Language('eng')),
+        ('yue', babelfish.Language('yue')),
+        ('ca-valencia', babelfish.Language('cat')),
+        ('en-US-x-foo', babelfish.Language('eng')),
+        ('x-foo', babelfish.Language('und')),
         ('invalid', babelfish.Language('und')),
     ],
     ids=repr,
@@ -66,6 +73,29 @@ def test_language_still_handles_string_values(
 
     # When
     actual = sut.extract_value({'Language': value}, context)
+
+    # Then
+    assert actual == expected
+
+
+@pytest.mark.parametrize(
+    'track,expected',
+    [
+        ({'language_ietf': 'pt-BR', 'language': 'por'}, babelfish.Language('por', 'BR')),
+        ({'language_ietf': 'pt-BR'}, babelfish.Language('por', 'BR')),
+        ({'language': 'por'}, babelfish.Language('por')),
+        ({}, babelfish.Language('eng')),
+    ],
+    ids=repr,
+)
+def test_language_default_applies_only_without_a_value(
+    context: dict[str, typing.Any], track: dict[str, str], expected: babelfish.Language
+) -> None:
+    # Given
+    sut = Language('language_ietf', 'language', default='eng', description='audio language')
+
+    # When
+    actual = sut.extract_value(track, context)
 
     # Then
     assert actual == expected

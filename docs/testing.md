@@ -26,7 +26,7 @@ The `*_real_media` tests download the Matroska test suite. They need the real to
 The `test` job in `.github/workflows/test.yml` uses the versions in `uv.lock`, on Linux only. The `compat`
 job runs the tests on Linux, macOS, and Windows, with two sets of versions:
 
-- `lowest`: the lowest pymediainfo that `pyproject.toml` allows.
+- `lowest`: the lowest backend and language libraries that `pyproject.toml` allows.
 - `highest`: the newest release of each runtime dependency.
 
 The workflow also runs each week. Thus a new release of a dependency that breaks knowit makes CI fail before

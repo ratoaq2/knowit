@@ -80,6 +80,8 @@ class Duration(Property[timedelta]):
 class Language(Property[babelfish.Language]):
     """Language property."""
 
+    script_country_re = re.compile(r'^([a-z]{2,3})-([a-z]{4})-([a-z]{2})$', re.IGNORECASE)
+
     def handle(self, value: typing.Any, context: typing.MutableMapping[str, typing.Any]) -> babelfish.Language | None:
         """Handle languages."""
         if not isinstance(value, str):
@@ -89,25 +91,34 @@ class Language(Property[babelfish.Language]):
             self.report(value, context)
             return babelfish.Language('und')
 
-        try:
-            if len(value) == 3:
-                try:
-                    return babelfish.Language.fromalpha3b(value)
-                except babelfish.Error:
-                    # Try alpha3t if alpha3b fails
-                    return babelfish.Language.fromalpha3t(value)
+        language = self._parse(value)
+        if language is None:
+            self.report(value, context)
+            # babelfish rejects some valid tags (ca-valencia, en-US-x-foo). Keep at least their language.
+            language = self._parse(value.partition('-')[0])
 
-            return babelfish.Language.fromietf(value)
+        return language or babelfish.Language('und')
+
+    @classmethod
+    def _parse(cls, value: str) -> babelfish.Language | None:
+        """Parse a language code, an IETF tag, or a language name."""
+        if len(value) == 3:
+            for converter in ('alpha3b', 'alpha3t'):
+                try:
+                    return babelfish.Language.fromcode(value, converter)
+                except babelfish.Error:
+                    pass
+
+        try:
+            # babelfish 0.6 rejects a script before the country (zh-Hans-CN)
+            return babelfish.Language.fromietf(cls.script_country_re.sub(r'\1-\3-\2', value))
         except (babelfish.Error, ValueError):
             pass
 
         try:
-            return babelfish.Language.fromname(value)
+            return babelfish.Language.fromcode(value, 'name')
         except babelfish.Error:
-            pass
-
-        self.report(value, context)
-        return babelfish.Language('und')
+            return None
 
 
 class Quantity(Property[typing.Any]):

@@ -2,6 +2,15 @@
 
 The notes for older versions are in the [GitHub releases](https://github.com/ratoaq2/knowit/releases).
 
+## Unreleased
+
+- knowit now works with babelfish 0.7 and enzyme 0.6. babelfish 0.6.1 and enzyme 0.5.2 still work.
+  knowit now needs trakit 0.7.2 or newer.
+- With enzyme 0.6, the enzyme provider gives the region and the script of a language, for example `pt-BR`.
+- Fix: a language such as `zh-Hans-CN` is no longer `und` with babelfish 0.6.
+- Fix: a language that has only a 3-letter ISO 639-3 code, such as `yue`, is no longer `und`.
+- Fix: a language tag that babelfish cannot read, such as `ca-valencia`, now gives its language, not `und`.
+
 ## 0.9.0
 
 - **Breaking**: the `knowit` command now writes only data to stdout. Messages, progress, and errors go to

@@ -80,9 +80,13 @@ jobs:
       - name: Install dependencies
         run: uv sync --locked
 
-      - name: Use the lowest pymediainfo that pyproject.toml allows
+      - name: Use the lowest backend and language libraries that pyproject.toml allows
         if: matrix.deps == 'lowest'
-        run: uv pip install --resolution lowest-direct --upgrade-package pymediainfo -r pyproject.toml
+        run: >-
+          uv pip install --resolution lowest-direct
+          --upgrade-package pymediainfo --upgrade-package enzyme
+          --upgrade-package babelfish --upgrade-package trakit
+          -r pyproject.toml
 
       - name: Use the newest runtime dependencies
         if: matrix.deps == 'highest'

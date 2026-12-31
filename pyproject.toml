@@ -41,7 +41,7 @@ dependencies = [
     "enzyme>=0.5.2",
     "pymediainfo>=7.0.1",
     "pyyaml>=6.0",
-    "trakit>=0.2.2",
+    "trakit>=0.7.2",
 ]
 
 [project.urls]
