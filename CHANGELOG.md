@@ -2,7 +2,7 @@
 
 The notes for older versions are in the [GitHub releases](https://github.com/ratoaq2/knowit/releases).
 
-## Unreleased
+## 0.9.1
 
 - knowit now works with babelfish 0.7 and enzyme 0.6. babelfish 0.6.1 and enzyme 0.5.2 still work.
   knowit now needs trakit 0.7.2 or newer.
