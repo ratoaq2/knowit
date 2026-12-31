@@ -2,7 +2,7 @@
 
 The notes for older versions are in the [GitHub releases](https://github.com/ratoaq2/knowit/releases).
 
-## Unreleased
+## 0.9.2
 
 - The enzyme provider now gives `aspect_ratio` and `pixel_aspect_ratio` for a video, and `sampling_rate` and
   `bit_depth` for audio.
