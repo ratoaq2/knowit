@@ -8,6 +8,8 @@ video:
   width: 1024 pixel
   height: 576 pixel
   scan_type: PROGRESSIVE
+  aspect_ratio: 1.778
+  pixel_aspect_ratio: 1.0
   resolution: 576p
   codec: H264
 audio:

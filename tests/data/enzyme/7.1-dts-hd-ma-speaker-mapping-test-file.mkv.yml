@@ -8,6 +8,8 @@ video:
   width: 1920 pixel
   height: 1080 pixel
   scan_type: PROGRESSIVE
+  aspect_ratio: 1.778
+  pixel_aspect_ratio: 1.0
   resolution: 1080p
   codec: H264
   default: true

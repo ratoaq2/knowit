@@ -14,6 +14,7 @@ from knowit.properties import (
     Duration,
     Language,
     Quantity,
+    Ratio,
     SubtitleFormat,
     VideoCodec,
     YesNo,
@@ -37,6 +38,26 @@ from knowit.utils import to_dict
 
 logger = getLogger(__name__)
 logger.addHandler(NullHandler())
+
+
+def aspect_ratios(track: typing.Mapping[str, typing.Any]) -> dict[str, str]:
+    """Return the display and pixel aspect ratios of a raw video track, as width:height."""
+    if track.get('stereo_mode') or any(track.get('crop', {}).values()):
+        # The display size can be for one eye or for the cropped picture, not for the full width and height
+        return {}
+
+    width, height = track.get('width'), track.get('height')
+    if not track.get('display_unit'):
+        # The unit is pixels. A display size that is not in the file is the size of the video
+        track = {'display_width': width, 'display_height': height, **track}
+    display_width, display_height = track.get('display_width'), track.get('display_height')
+    if not (width and height and display_width and display_height):
+        return {}
+
+    return {
+        'display_aspect_ratio': f'{display_width}:{display_height}',
+        'pixel_aspect_ratio': f'{display_width * height}:{display_height * width}',
+    }
 
 
 class EnzymeProvider(Provider):
@@ -67,6 +88,8 @@ class EnzymeProvider(Provider):
                         config_key='ScanType',
                         description='video scan type',
                     ),
+                    'aspect_ratio': Ratio('display_aspect_ratio', description='display aspect ratio'),
+                    'pixel_aspect_ratio': Ratio('pixel_aspect_ratio', description='pixel aspect ratio'),
                     'resolution': None,  # populated with ResolutionRule
                     # 'bit_depth', Property('bit_depth', Integer('video bit depth')),
                     'codec': VideoCodec(config, 'codec_id', description='video codec'),
@@ -171,7 +194,7 @@ class EnzymeProvider(Provider):
         result = self._describe_tracks(
             video_path,
             data.get('info', {}),
-            data.get('video_tracks'),
+            [{**track, **aspect_ratios(track)} for track in data.get('video_tracks') or []],
             data.get('audio_tracks'),
             data.get('subtitle_tracks'),
             context,

@@ -7,6 +7,8 @@ video:
   width: 64 pixel
   height: 64 pixel
   scan_type: PROGRESSIVE
+  aspect_ratio: 1.0
+  pixel_aspect_ratio: 1.0
   resolution: 240p
   codec: H264
 audio:

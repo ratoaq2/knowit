@@ -8,6 +8,8 @@ video:
   width: 854 pixel
   height: 480 pixel
   scan_type: PROGRESSIVE
+  aspect_ratio: 1.779
+  pixel_aspect_ratio: 1.0
   resolution: 480p
 audio:
 - id: 2
