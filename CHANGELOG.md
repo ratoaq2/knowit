@@ -2,6 +2,12 @@
 
 The notes for older versions are in the [GitHub releases](https://github.com/ratoaq2/knowit/releases).
 
+## Unreleased
+
+- Fix: a language such as `zh-Hans-CN` is no longer `und` with babelfish 0.6.
+- Fix: a language that has only a 3-letter ISO 639-3 code, such as `yue`, is no longer `und`.
+- Fix: a language tag that babelfish cannot read, such as `ca-valencia`, now gives its language, not `und`.
+
 ## 0.9.0
 
 - **Breaking**: the `knowit` command now writes only data to stdout. Messages, progress, and errors go to
