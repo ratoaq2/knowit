@@ -8,7 +8,7 @@ video:
   width: 1024 pixel
   height: 576 pixel
   scan_type: PROGRESSIVE
-  resolution: 576p
+  resolution: 1080p
   codec: H264
   default: true
 audio:

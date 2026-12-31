@@ -62,6 +62,11 @@
     scan_type: Progressive
 
 480p:
+  - width: 720 pixel  # NTSC, 40:33 pixels
+    height: 480 pixel
+    scan_type: Progressive
+    aspect_ratio: 1.819
+    pixel_aspect_ratio: 1.212
   - width: 640 pixel
     height: 320 pixel
     scan_type: Progressive
@@ -85,6 +90,11 @@
     scan_type: Progressive
 
 576p:
+  - width: 720 pixel  # PAL, 16:11 pixels
+    height: 576 pixel
+    scan_type: Progressive
+    aspect_ratio: 1.818
+    pixel_aspect_ratio: 1.454
   - width: 720 pixel
     height: 576 pixel
     scan_type: Progressive
@@ -170,6 +180,11 @@
     scan_type: Progressive
 
 1080p:
+  - width: 1440 pixel  # height as a multiple of 16
+    height: 1088 pixel
+    scan_type: Progressive
+    aspect_ratio: 1.765
+    pixel_aspect_ratio: 1.333
   - width: 1920 pixel
     height: 1080 pixel
     scan_type: Progressive
