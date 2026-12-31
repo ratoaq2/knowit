@@ -101,3 +101,17 @@ def test_aspect_ratio(
     actual = [video.get(name) for name in ('aspect_ratio', 'pixel_aspect_ratio')]
     assert [value and str(value) for value in actual] == [aspect_ratio, pixel_aspect_ratio]
     assert video['resolution'] == resolution
+
+
+def test_sampling_rate_of_he_aac_is_the_output_rate(
+    enzyme: dict[str, typing.Any], options: dict[str, typing.Any]
+) -> None:
+    # Given
+    track = {'number': 1, 'sampling_frequency': 24000.0, 'output_sampling_frequency': 48000.0}
+    enzyme['video.mkv'] = {'info': {}, 'audio_tracks': [track]}
+
+    # When
+    audio = know('video.mkv', {**options, 'no_units': True})['audio'][0]
+
+    # Then
+    assert audio['sampling_rate'] == 48000

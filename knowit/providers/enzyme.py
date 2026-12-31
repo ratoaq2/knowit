@@ -104,6 +104,14 @@ class EnzymeProvider(Provider):
                     'codec': AudioCodec(config, 'codec_id', description='audio codec'),
                     'channels_count': Basic('channels', data_type=int, description='audio channels count'),
                     'channels': None,  # populated with AudioChannelsRule
+                    'bit_depth': Quantity('bit_depth', unit=units.bit, description='audio bit depth'),
+                    # The output frequency is the real one for HE-AAC. Other codecs do not have it
+                    'sampling_rate': Quantity(
+                        'output_sampling_frequency',
+                        'sampling_frequency',
+                        unit=units.Hz,
+                        description='audio sampling rate',
+                    ),
                     'commentary': None,  # populated with CommentaryRule
                     'forced': YesNo('forced', hide_value=False, description='audio track forced'),
                     'default': YesNo('default', hide_value=False, description='audio track default'),

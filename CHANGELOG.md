@@ -4,7 +4,8 @@ The notes for older versions are in the [GitHub releases](https://github.com/rat
 
 ## Unreleased
 
-- The enzyme provider now gives `aspect_ratio` and `pixel_aspect_ratio` for a video.
+- The enzyme provider now gives `aspect_ratio` and `pixel_aspect_ratio` for a video, and `sampling_rate` and
+  `bit_depth` for audio.
 - Fix: with enzyme, `resolution` now uses the display size. Before, a video of 1024x576 that a player shows as
   1354x576 was `576p`, not `1080p`.
 - Fix: with all providers, `resolution` is no longer one step too high for SD video with TV pixel aspect ratios

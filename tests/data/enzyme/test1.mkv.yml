@@ -18,6 +18,7 @@ audio:
   codec: MP3
   channels_count: 2
   channels: '2.0'
+  sampling_rate: 48000 Hz
   default: true
 provider:
   name: enzyme

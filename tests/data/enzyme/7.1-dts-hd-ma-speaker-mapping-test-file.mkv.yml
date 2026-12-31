@@ -20,6 +20,7 @@ audio:
   codec: DTS
   channels_count: 6
   channels: '5.1'
+  sampling_rate: 48000 Hz
   default: true
 provider:
   name: enzyme
