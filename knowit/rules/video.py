@@ -21,6 +21,8 @@ class ResolutionRule(Rule[typing.Any]):
         576,
     )
     resolutions = sorted(standard_resolutions + uncommon_resolutions)
+    #: TV pixel aspect ratios (16:11, 40:33) and heights such as 1088 give a height a bit above the resolution
+    tolerance = 1.04
     square = 4.0 / 3
     wide = 16.0 / 9
 
@@ -37,8 +39,9 @@ class ResolutionRule(Rule[typing.Any]):
         1426x1080 is considered 1080p since the TV will use 1920x1080 with horizontal black bars
 
         The calculation considers the display aspect ratio and the pixel aspect ratio (not only width and height).
-        The upper resolution is selected if there's no perfect match with the following list of resolutions:
+        The upper resolution is selected if there's no match with the following list of resolutions:
             240, 288, 360, 480, 576, 720, 1080, 2160, 4320
+        A height up to 4% above a resolution is a match.
         If no interlaced information is available, resolution will be considered Progressive.
         """
         width = props.get('width')
@@ -67,7 +70,7 @@ class ResolutionRule(Rule[typing.Any]):
 
         selected_resolution = None
         for r in reversed(self.resolutions):
-            if r < calculated_height:
+            if r * self.tolerance < calculated_height:
                 break
 
             selected_resolution = r

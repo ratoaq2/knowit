@@ -4,6 +4,8 @@ The notes for older versions are in the [GitHub releases](https://github.com/rat
 
 ## Unreleased
 
+- Fix: with all providers, `resolution` is no longer one step too high for SD video with TV pixel aspect ratios
+  (16:11 and 40:33) or for a height such as 1088. Before, a 720x576 video with 16:11 pixels was `720p`, not `576p`.
 - Fix: an uppercase 3-letter language code, such as `FRE` or `GER`, is no longer `und`.
 
 ## 0.9.1
