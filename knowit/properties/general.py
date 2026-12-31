@@ -105,7 +105,7 @@ class Language(Property[babelfish.Language]):
         if len(value) == 3:
             for converter in ('alpha3b', 'alpha3t'):
                 try:
-                    return babelfish.Language.fromcode(value, converter)
+                    return babelfish.Language.fromcode(value.lower(), converter)
                 except babelfish.Error:
                     pass
 
